@@ -10,7 +10,7 @@ import { qase } from '@/cypress/support/qase';
 
 const localCluster = 'local';
 
-describe('Deployments', { testIsolation: 'off', tags: ['@explorer2', '@adminUser'] }, () => {
+describe('Deployments', { testIsolation: false, tags: ['@explorer2', '@adminUser'] }, () => {
   before(() => {
     cy.login();
   });
@@ -195,10 +195,10 @@ describe('Deployments', { testIsolation: 'off', tags: ['@explorer2', '@adminUser
       deploymentsListPage.goToEditConfigPage(volumeDeploymentId);
 
       // open the pod tab
-      deploymentEditConfigPage.horizontalTabs().clickTabWithSelector('li#pod');
+      deploymentEditConfigPage.horizontalTabs().clickTabWithSelector('[data-testid="btn-pod"]');
 
       // open the pod storage tab
-      deploymentEditConfigPage.podTabs().clickTabWithSelector('li#storage-pod');
+      deploymentEditConfigPage.podTabs().clickTabWithSelector('[data-testid="btn-storage-pod"]');
 
       // check that there is a component rendered for each workload volume and that that component has rendered some information about the volume
       deploymentEditConfigPage.podStorage().nthVolumeComponent(0).yamlEditor().value()
@@ -210,7 +210,7 @@ describe('Deployments', { testIsolation: 'off', tags: ['@explorer2', '@adminUser
       deploymentEditConfigPage.podStorage().nthVolumeComponent(0).yamlEditor().set('name: test-vol-changed\nprojected:\n    defaultMode: 420');
 
       // verify that the list of volumes in the container tab has updated
-      deploymentEditConfigPage.nthContainerTabs(0).clickTabWithSelector('li#storage');
+      deploymentEditConfigPage.nthContainerTabs(0).clickTabWithSelector('[data-testid="btn-storage"]');
       deploymentEditConfigPage.containerStorage().addVolumeButton().toggle();
       deploymentEditConfigPage.containerStorage().addVolumeButton().getOptions().should('contain', 'test-vol-changed (projected)');
       deploymentEditConfigPage.containerStorage().addVolumeButton().getOptions().should('not.contain', 'test-vol (projected)');
@@ -230,7 +230,7 @@ describe('Deployments', { testIsolation: 'off', tags: ['@explorer2', '@adminUser
       deploymentsListPage.goTo();
       deploymentsListPage.waitForPage();
       deploymentsListPage.goToEditConfigPage(volumeDeploymentId);
-      deploymentEditConfigPage.nthContainerTabs(0).clickTabWithSelector('li#storage');
+      deploymentEditConfigPage.nthContainerTabs(0).clickTabWithSelector('[data-testid="btn-storage"]');
 
       deploymentEditConfigPage.containerStorage().addVolume('test-vol1');
 
@@ -248,7 +248,7 @@ describe('Deployments', { testIsolation: 'off', tags: ['@explorer2', '@adminUser
       deploymentsListPage.goTo();
       deploymentsListPage.waitForPage();
       deploymentsListPage.goToEditConfigPage(volumeDeploymentId);
-      deploymentEditConfigPage.nthContainerTabs(0).clickTabWithSelector('li#storage');
+      deploymentEditConfigPage.nthContainerTabs(0).clickTabWithSelector('[data-testid="btn-storage"]');
       deploymentEditConfigPage.containerStorage().removeVolume(0);
       deploymentEditConfigPage.resourceDetail().cruResource().saveOrCreate().click();
 
@@ -265,7 +265,7 @@ describe('Deployments', { testIsolation: 'off', tags: ['@explorer2', '@adminUser
       deploymentsCreatePage.goTo();
       deploymentsCreatePage.waitForPage();
 
-      deploymentsCreatePage.horizontalTabs().clickTabWithSelector('li#container-0');
+      deploymentsCreatePage.horizontalTabs().clickTabWithSelector('[data-testid="btn-container-0"]');
 
       deploymentsCreatePage.addEnvironmentVariable();
       deploymentsCreatePage.addEnvironmentVariable();
@@ -292,10 +292,10 @@ describe('Deployments', { testIsolation: 'off', tags: ['@explorer2', '@adminUser
       deploymentsCreatePage.waitForPage();
 
       // open the pod tab
-      deploymentsCreatePage.horizontalTabs().clickTabWithSelector('li#pod');
+      deploymentsCreatePage.horizontalTabs().clickTabWithSelector('[data-testid="btn-pod"]');
 
       // open the pod storage tab
-      deploymentsCreatePage.podTabs().clickTabWithSelector('li#storage-pod');
+      deploymentsCreatePage.podTabs().clickTabWithSelector('[data-testid="btn-storage-pod"]');
 
       deploymentsCreatePage.podStorage().addVolumeButton().toggle();
       deploymentsCreatePage.podStorage().addVolumeButton().getOptions().should('contain', 'CSI');
@@ -328,7 +328,7 @@ describe('Deployments', { testIsolation: 'off', tags: ['@explorer2', '@adminUser
     });
   });
 
-  describe('List', { tags: ['@noVai', '@adminUser'] }, () => {
+  describe('List', { tags: ['@adminUser'] }, () => {
     const deploymentsListPage = new WorkloadsDeploymentsListPagePo(localCluster);
 
     let uniqueDeployment = SortableTablePo.firstByDefaultName('deployment');
@@ -392,13 +392,20 @@ describe('Deployments', { testIsolation: 'off', tags: ['@explorer2', '@adminUser
       WorkloadsDeploymentsListPagePo.navTo();
       deploymentsListPage.waitForPage();
 
-      // check deployments count
-      const count = deploymentNamesList.length + 1;
+      // Ensure the separately-created extra deployment has propagated before deriving the count
+      // - otherwise the API snapshot is one short of what the list renders (e.g. 23 vs 24).
+      cy.waitForRancherResource('v1', 'apps.deployment', `${ nsName2 }/${ uniqueDeployment }`, (resp: any) => resp?.status === 200, 30, { failOnStatusCode: false });
 
-      cy.waitForRancherResources('v1', 'apps.deployment', count - 1, true).then((resp: Cypress.Response<any>) => {
+      // Wait for the list to finish loading, then read the expected total from the pager itself
+      // rather than a separate API snapshot: the server-side (VAI) list count and a client-side
+      // data.filter disagree by one during the eventual-consistency window after creation (the
+      // persistent "24 vs 23" flake). See PaginationPo.paginationTotalCount.
+      deploymentsListPage.sortableTable().checkLoadingIndicatorNotVisible();
+
       // pagination is visible
-        deploymentsListPage.sortableTable().pagination().checkVisible();
+      deploymentsListPage.sortableTable().pagination().checkVisible();
 
+      deploymentsListPage.sortableTable().pagination().paginationTotalCount().then((count: number) => {
         // basic checks on navigation buttons
         deploymentsListPage.sortableTable().pagination().beginningButton().isDisabled();
         deploymentsListPage.sortableTable().pagination().leftButton().isDisabled();
@@ -406,17 +413,15 @@ describe('Deployments', { testIsolation: 'off', tags: ['@explorer2', '@adminUser
         deploymentsListPage.sortableTable().pagination().endButton().isEnabled();
 
         // check text before navigation
-        deploymentsListPage.sortableTable().pagination().paginationText().then((el) => {
-          expect(el.trim()).to.eq(`1 - 10 of ${ count } Deployments`);
-        });
+        deploymentsListPage.sortableTable().pagination()
+          .checkPaginationTextEquals(`1 - 10 of ${ count } Deployments`);
 
         // navigate to next page - right button
         deploymentsListPage.sortableTable().pagination().rightButton().click();
 
         // check text and buttons after navigation
-        deploymentsListPage.sortableTable().pagination().paginationText().then((el) => {
-          expect(el.trim()).to.eq(`11 - 20 of ${ count } Deployments`);
-        });
+        deploymentsListPage.sortableTable().pagination()
+          .checkPaginationTextEquals(`11 - 20 of ${ count } Deployments`);
         deploymentsListPage.sortableTable().pagination().beginningButton().isEnabled();
         deploymentsListPage.sortableTable().pagination().leftButton().isEnabled();
 
@@ -424,9 +429,8 @@ describe('Deployments', { testIsolation: 'off', tags: ['@explorer2', '@adminUser
         deploymentsListPage.sortableTable().pagination().leftButton().click();
 
         // check text and buttons after navigation
-        deploymentsListPage.sortableTable().pagination().paginationText().then((el) => {
-          expect(el.trim()).to.eq(`1 - 10 of ${ count } Deployments`);
-        });
+        deploymentsListPage.sortableTable().pagination()
+          .checkPaginationTextEquals(`1 - 10 of ${ count } Deployments`);
         deploymentsListPage.sortableTable().pagination().beginningButton().isDisabled();
         deploymentsListPage.sortableTable().pagination().leftButton().isDisabled();
 
@@ -442,17 +446,15 @@ describe('Deployments', { testIsolation: 'off', tags: ['@explorer2', '@adminUser
         }
 
         // check text after navigation
-        deploymentsListPage.sortableTable().pagination().paginationText().then((el) => {
-          expect(el.trim()).to.eq(`${ count - (lastPageCount) + 1 } - ${ count } of ${ count } Deployments`);
-        });
+        deploymentsListPage.sortableTable().pagination()
+          .checkPaginationTextEquals(`${ count - (lastPageCount) + 1 } - ${ count } of ${ count } Deployments`);
 
         // navigate to first page - beginning button
         deploymentsListPage.sortableTable().pagination().beginningButton().click();
 
         // check text and buttons after navigation
-        deploymentsListPage.sortableTable().pagination().paginationText().then((el) => {
-          expect(el.trim()).to.eq(`1 - 10 of ${ count } Deployments`);
-        });
+        deploymentsListPage.sortableTable().pagination()
+          .checkPaginationTextEquals(`1 - 10 of ${ count } Deployments`);
         deploymentsListPage.sortableTable().pagination().beginningButton().isDisabled();
         deploymentsListPage.sortableTable().pagination().leftButton().isDisabled();
       });

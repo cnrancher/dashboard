@@ -3,12 +3,13 @@ import { MANAGEMENT, CATALOG } from '@shell/config/types';
 import LazyImage from '@shell/components/LazyImage';
 import { SETTING, getGlobalMonitoringV2Setting } from '@shell/config/settings';
 import { compare } from '@shell/utils/version';
+import { RcSeparator } from '@components/RcSeparator';
 
 const APP_NAME = 'global-monitoring';
 const APP_NAMESPACE = 'cattle-global-monitoring';
 
 export default {
-  components: { LazyImage },
+  components: { LazyImage, RcSeparator },
 
   async fetch() {
     try {
@@ -141,7 +142,7 @@ export default {
                   <i class="icon icon-external-link" />
                 </div>
               </div>
-              <hr>
+              <RcSeparator />
               <div class="description">
                 <span>
                   <t :k="fel.description" />

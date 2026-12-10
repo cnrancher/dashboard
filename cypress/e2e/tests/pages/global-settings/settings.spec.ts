@@ -8,6 +8,7 @@ import * as jsyaml from 'js-yaml';
 import { settings } from '@/cypress/e2e/blueprints/global_settings/settings-data';
 import UserMenuPo from '@/cypress/e2e/po/side-bars/user-menu.po';
 import { qase } from '@/cypress/support/qase';
+import { LONG_TIMEOUT_OPT } from '@/cypress/support/utils/timeouts';
 
 // If there's more than one cluster the currentCluster used in links can be different to `local`
 const settingsClusterId = '_';
@@ -17,22 +18,33 @@ const createKeyPage = new CreateKeyPagePo();
 const clusterList = new ClusterManagerListPagePo();
 const userMenu = new UserMenuPo();
 const BANNER_TEXT = "Typical users will not need to change these. Proceed with caution, incorrect values can break your Explorer installation. Settings which have been customized from default settings are tagged 'Modified'.";
-const settingsOriginal = {};
-const resetSettings = [];
+const settingsOriginal: { [id: string]: any } = {};
+const resetSettings: string[] = [];
 
-describe('Settings', { testIsolation: 'off' }, () => {
+describe('Settings', { testIsolation: false }, () => {
   before(() => {
     cy.login();
     HomePagePo.goTo();
 
     // get settings server-url response data
-    cy.getRancherResource('v1', 'management.cattle.io.settings', undefined, null).then((resp: Cypress.Response<any>) => {
+    cy.getRancherResource('v1', 'management.cattle.io.settings').then((resp: Cypress.Response<any>) => {
       const body = resp.body;
 
-      body.data.forEach((s: any) => {
+      body.data.forEach((s: { id: string }) => {
         settingsOriginal[s.id] = s;
       });
     });
+  });
+
+  afterEach(function() {
+    // Failure-safe cleanup for the Inactivity test only. That test drives the client-side inactivity
+    // modal (faked via useractivities intercepts); if it fails while the modal is up, the modal's
+    // countdown logs the user out client-side. With testIsolation off, that logged-out state then
+    // cascades into every following test in this spec ("side-menu not found"). Force a fresh session so
+    // a failure in this one test cannot poison the rest of the spec (a no-op cost when it passed).
+    if (this.currentTest?.title?.includes('Inactivity')) {
+      cy.login(undefined, undefined, false);
+    }
   });
 
   qase(15448, it('Inactivity ::: can update the setting "auth-user-session-idle-ttl-minutes" and should show the the inactivity modal', { tags: ['@globalSettings', '@adminUser'] }, () => {
@@ -103,6 +115,10 @@ describe('Settings', { testIsolation: 'off' }, () => {
     newSettingsPage.waitForUrlPathWithoutContext();
     newSettingsPage.settingsValue(sessionIdleSetting).contains(settings[sessionIdleSetting].new);
 
+    // Register the revert now (not only at the end): if the modal assertions below fail, the `after`
+    // hook must still restore this setting to its default so the change does not leak past this spec.
+    resetSettings.push(sessionIdleSetting);
+
     cy.wait('@getUpdatedUserActivity', { timeout: 15000 });
 
     // this wait is a delicate balance with the 30 seconds of the intercept
@@ -153,15 +169,13 @@ describe('Settings', { testIsolation: 'off' }, () => {
 
     newSettingsPage.waitForUrlPathWithoutContext();
     newSettingsPage.settingsValue(sessionIdleSetting).contains(settingsOriginal[sessionIdleSetting].default);
-
-    resetSettings.push(sessionIdleSetting);
   }));
 
   qase(2511, it('has the correct title', { tags: ['@globalSettings', '@adminUser'] }, () => {
     SettingsPagePo.navTo();
 
     cy.getRancherVersion().then((version) => {
-      const expectedTitle = version.RancherPrime === 'true' ? 'Rancher Prime - Global Settings - Settings' : 'Rancher - Global Settings - Settings';
+      const expectedTitle = version.RancherPrime === 'true' ? 'Rancher Prime - Global Settings - Settings' : 'Rancher Community - Global Settings - Settings';
 
       cy.title().should('eq', expectedTitle);
     });
@@ -555,6 +569,14 @@ describe('Settings', { testIsolation: 'off' }, () => {
     const downloadsFolder = Cypress.config('downloadsFolder');
 
     clusterList.goTo();
+    clusterList.waitForPage();
+    // Saving kubeconfig-generate-token twice above leaves the backend re-reading settings, so this
+    // first render of Cluster Management regularly needs longer than the default 10s - without this
+    // the list container itself is never found. Wait for it explicitly, because with testIsolation
+    // off that mid-test failure wedges the app and later retries cannot even open the side menu.
+    clusterList.list().checkVisible(LONG_TIMEOUT_OPT);
+    // Then wait for the list to finish loading before opening the row action menu.
+    clusterList.list().resourceTable().sortableTable().checkLoadingIndicatorNotVisible();
     cy.intercept('POST', '/v1/ext.cattle.io.kubeconfigs').as('generateKubeConfig');
     clusterList.list().actionMenu('local').getMenuItem('Download KubeConfig').click();
     cy.wait('@generateKubeConfig').its('response.statusCode').should('eq', 201);
@@ -566,7 +588,8 @@ describe('Settings', { testIsolation: 'off' }, () => {
 
       // checks on the downloaded YAML
       expect(obj.clusters.length).to.be.gte(1);
-      expect(obj.clusters[1].name).to.equal('local');
+      // Only the selected cluster is present. The legacy `rancher` entry used to occupy index 0
+      expect(obj.clusters[0].name).to.equal('local');
       expect(obj.users[0].user.token).to.have.length.gt(0);
       expect(obj.apiVersion).to.equal('v1');
       expect(obj.kind).to.equal('Config');

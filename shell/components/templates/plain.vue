@@ -10,7 +10,6 @@ import FixedTips from '@shell/components/FixedTips';
 import GrowlManager from '@shell/components/GrowlManager';
 import ModalManager from '@shell/components/ModalManager';
 import SlideInPanelManager from '@shell/components/SlideInPanelManager';
-import AwsComplianceBanner from '@shell/components/AwsComplianceBanner';
 import BrowserTabVisibility from '@shell/mixins/browser-tab-visibility';
 import Inactivity from '@shell/components/Inactivity';
 import { mapGetters } from 'vuex';
@@ -30,7 +29,6 @@ export default {
     GrowlManager,
     ModalManager,
     SlideInPanelManager,
-    AwsComplianceBanner,
     Inactivity,
     FixedTips,
     RcButton
@@ -79,8 +77,6 @@ export default {
     </rc-button>
     <FixedBanner :header="true" />
     <FixedTips />
-    <AwsComplianceBanner />
-
     <div
       class="dashboard-content"
       :class="{'dashboard-padding-left': showTopLevelMenu}"

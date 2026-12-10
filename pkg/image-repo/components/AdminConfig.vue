@@ -1,3 +1,6 @@
+<script setup>
+import { RcSeparator } from '@components/RcSeparator';
+</script>
 <template>
   <Loading v-if="$fetchState.pending" />
   <div v-else>
@@ -175,7 +178,7 @@
     </div>
     <div v-if="harborAccountValid && currentView === 'view'">
       <div>
-        <hr class="mt-20 mb-20">
+        <RcSeparator class="mt-20 mb-20" />
         <p
           v-clean-html="t('harborConfig.advanced.harborLink', { harborServer: harborConfig.url }, true)"
           class="mb-20"

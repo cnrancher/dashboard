@@ -5,6 +5,7 @@ import { RadioGroup } from '@components/Form/Radio';
 import { MANAGEMENT } from '@shell/config/types';
 import { useFormRules } from '@shell/composables/useFormValidation';
 import { useI18n } from '@shell/composables/useI18n';
+import { decodeDockerAuthEntry } from '@shell/components/Resource/Detail/ResourceTabs/SecretDataTab/auth-types';
 
 const HARBOR_AUTH_KEY = 'rancher.cn/registry-harbor-auth';
 const HARBOR_ADMIN_AUTH_KEY = 'rancher.cn/registry-harbor-admin-auth';
@@ -91,8 +92,8 @@ export default {
       registryProvider = 'Harbor';
     }
 
-    const username = auths[registryUrl]?.username || '';
-    const password = auths[registryUrl]?.password || '';
+    // Supports both Rancher's username/password fields and the base64 `auth` field written by `docker login`.
+    const { username, password } = decodeDockerAuthEntry(auths[registryUrl]);
 
     return {
       registryProvider,

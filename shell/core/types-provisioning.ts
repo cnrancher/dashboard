@@ -35,6 +35,16 @@ export type ExtensionProvisioningSectionProps =
   | { [key: string]: any }
   | ((context: { value: any, mode: string, provisioningCluster: any }) => { [key: string]: any });
 
+/**
+ * Props for the `extensionCredentialSection` component
+ *
+ * Either a plain object merged over the default props, or a function that receives the default props
+ * and returns an object of additional/overridden props
+ */
+export type ExtensionCredentialSectionProps =
+  | { [key: string]: any }
+  | ((context: { value: string | null, mode: string, provider: string, provisioningCluster: any, infrastructureCluster: any }) => { [key: string]: any });
+
 export type ClusterDetailTabs = {
   /**
    * RKE2 machine pool tabs
@@ -327,6 +337,16 @@ export interface IClusterProvisioner {
   extensionProvisioningSectionProps?: ExtensionProvisioningSectionProps
 
   /**
+   * Optional component that replaces the Rancher cloud credential step shown before the cluster form.
+   */
+  extensionCredentialSection?: Component
+
+  /**
+   * Props (or a function returning props) passed to `extensionCredentialSection`
+   */
+  extensionCredentialSectionProps?: ExtensionCredentialSectionProps
+
+  /**
    * Indicates the provisioner manages upstream CAPI infrastructure resources directly.
    */
   isUpstreamCAPIProvider?: boolean
@@ -416,7 +436,7 @@ export interface IClusterModelExtension {
   /**
    * Get the display name for the machine provider for this model
    *
-   * @param cluster The cluster model (`provisioning.cattle.io.cluster`)
+   * @param cluster The cluster model (`management.cattle.io.cluster`, not `provisioning.cattle.io.cluster` as with the other members of this interface)
    * @returns Machine provider display name
    */
   machineProviderDisplay?(cluster: any): string;
@@ -424,7 +444,7 @@ export interface IClusterModelExtension {
   /**
    * Get the display name for the provisioner for this model
    *
-   * @param cluster The cluster model (`provisioning.cattle.io.cluster`)
+   * @param cluster The cluster model (`management.cattle.io.cluster`, not `provisioning.cattle.io.cluster` as with the other members of this interface)
    * @returns Provisioner display name
    */
   provisionerDisplay?(cluster: any): string;

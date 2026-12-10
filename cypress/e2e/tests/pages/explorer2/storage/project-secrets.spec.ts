@@ -25,7 +25,6 @@ describe('Project Secrets', { tags: ['@explorer2', '@adminUser'] }, () => {
       // (mismatching the namespace the UI actually uses for the "local" cluster's secret).
       const project = resp.body.data.find((item: any) => item.spec.displayName === targetProject.label && item.spec.clusterName === clusterId);
 
-      // eslint-disable-next-line no-unused-expressions
       expect(project, `project "${ targetProject.label }" in cluster "${ clusterId }"`).to.exist;
       targetProject.namespace = project.status.backingNamespace;
     });
@@ -37,7 +36,7 @@ describe('Project Secrets', { tags: ['@explorer2', '@adminUser'] }, () => {
     projectSecretsListPage.goTo();
     projectSecretsListPage.title().should('include', 'Project Secrets');
 
-    cy.title().should('eq', 'Rancher - local - Project Secrets');
+    cy.title().should('eq', 'Rancher Community - local - Project Secrets');
   }));
 
   qase(27179, it('creates a project-scoped secret and displays it in the list', () => {

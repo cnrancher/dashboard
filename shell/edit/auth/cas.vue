@@ -16,6 +16,7 @@ import difference from 'lodash/difference';
 import { addObject } from '@shell/utils/array';
 import FileSelector from '@shell/components/form/FileSelector';
 import RadioGroup from '@components/Form/Radio/RadioGroup.vue';
+import { RcSeparator } from '@components/RcSeparator';
 
 export default {
   components: {
@@ -28,7 +29,8 @@ export default {
     AuthBanner,
     UnitInput,
     FileSelector,
-    RadioGroup
+    RadioGroup,
+    RcSeparator
   },
 
   mixins: [CreateEditView, AuthConfig],
@@ -223,7 +225,7 @@ export default {
           </template>
         </AuthBanner>
 
-        <hr>
+        <RcSeparator />
 
         <AllowedPrincipals
           :provider="NAME"

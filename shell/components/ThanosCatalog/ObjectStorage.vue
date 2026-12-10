@@ -13,6 +13,7 @@ import Gcs, { answers as gcsAnswers } from '@shell/components/ThanosStorageProvi
 import TencentcloudCos, { answers as cosAnswers } from '@shell/components/ThanosStorageProviders/TencentcloudCos';
 import Azure, { answers as azureAnswers } from '@shell/components/ThanosStorageProviders/Azure';
 import { random32, escapeHtml } from '@shell/utils/string';
+import { RcSeparator } from '@components/RcSeparator';
 
 const AWS_S3 = 'AwsS3';
 
@@ -85,6 +86,7 @@ export default {
     KeyValue,
     Tolerations,
     Reservation,
+    RcSeparator
   },
 
   data() {
@@ -241,7 +243,7 @@ export default {
         :fv-get-and-report-path-rules="fvGetAndReportPathRules"
       />
 
-      <hr class="mt-40 mb-20">
+      <RcSeparator class="mt-40 mb-20" />
       <Reservation
         :value="value"
         :component="thanosStore"
@@ -276,7 +278,7 @@ export default {
         </div>
       </div>
 
-      <hr class="mt-40 mb-20">
+      <RcSeparator class="mt-40 mb-20" />
       <Reservation
         :value="value"
         :component="thanosCompact"

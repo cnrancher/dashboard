@@ -2,7 +2,7 @@
   "branches": {
     "master": {
       "milestone": {
-        "version": "v2.15.0",
+        "version": "v2.16.0",
         "codeFreeze": true
       },
       "e2e": {
@@ -16,8 +16,39 @@
           "name": "rancher-agent",
           "tag": "head"
         },
+        "runtime-rancher-version": "2.16.0",
         "helm": {
-          "repo-url": "https://charts.optimus.rancher.io/server-charts/release-2.15"
+          "repo-url": "https://charts.optimus.rancher.io/server-charts/release-2.16"
+        },
+        "kube": {
+          "version": "v1.35.2+k3s1"
+        }
+      },
+      "rancher-rancher-repo": {
+        "branch": "main",
+        "ui-dashboard-index": "https://releases.rancher.com/dashboard/latest/index.html",
+        "ui-index": "https://releases.rancher.com/ui/latest2/index.html"
+      }
+    },
+    "release-2.16": {
+      "milestone": {
+        "version": "v2.16.0",
+        "codeFreeze": true
+      },
+      "e2e": {
+        "rancher-image": {
+          "namespace": "rancher",
+          "name": "rancher",
+          "tag": "head"
+        },
+        "rancher-agent": {
+          "namespace": "rancher",
+          "name": "rancher-agent",
+          "tag": "head"
+        },
+        "runtime-rancher-version": "2.16.0",
+        "helm": {
+          "repo-url": "https://charts.optimus.rancher.io/server-charts/release-2.16"
         },
         "kube": {
           "version": "v1.35.2+k3s1"
@@ -31,7 +62,7 @@
     },
     "release-2.15": {
       "milestone": {
-        "version": "v2.15.0",
+        "version": "v2.15.4",
         "codeFreeze": true
       },
       "e2e": {
@@ -39,6 +70,17 @@
           "namespace": "rancher",
           "name": "rancher",
           "tag": "v2.15-head"
+        },
+        "rancher-agent": {
+          "namespace": "rancher",
+          "name": "rancher-agent",
+          "tag": "v2.15-head"
+        },
+        "helm": {
+          "repo-url": "https://charts.optimus.rancher.io/server-charts/release-2.15"
+        },
+        "kube": {
+          "version": "v1.35.2+k3s1"
         }
       },
       "rancher-rancher-repo": {
@@ -49,11 +91,12 @@
     },
     "release-2.14": {
       "milestone": {
-        "version": "v2.14.4",
+        "version": "v2.14.8",
         "codeFreeze": true
       },
       "e2e": {
         "rancher-image": {
+          "registry": "stgregistry.suse.com",
           "namespace": "rancher",
           "name": "rancher",
           "tag": "v2.14-head"
@@ -67,7 +110,7 @@
     },
     "release-2.13": {
       "milestone": {
-        "version": "v2.13.8",
+        "version": "v2.13.12",
         "codeFreeze": true
       },
       "e2e": {
@@ -86,7 +129,7 @@
     },
     "release-2.12": {
       "milestone": {
-        "version": "v2.12.12",
+        "version": "v2.12.16",
         "codeFreeze": true
       },
       "e2e": {
@@ -105,7 +148,7 @@
     },
     "release-2.11": {
       "milestone": {
-        "version": "v2.11.16",
+        "version": "v2.11.19",
         "codeFreeze": true
       },
       "e2e": {

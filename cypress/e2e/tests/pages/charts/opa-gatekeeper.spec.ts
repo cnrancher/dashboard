@@ -5,7 +5,7 @@ import HomePagePo from '@/cypress/e2e/po/pages/home.po';
 import { InstallChartPage } from '@/cypress/e2e/po/pages/explorer/charts/install-charts.po';
 import { runTestWhenChartAvailable } from '@/cypress/support/commands/rancher-api-commands';
 
-describe('Charts', { testIsolation: 'off', tags: ['@charts', '@adminUser'] }, () => {
+describe('Charts', { testIsolation: false, tags: ['@charts', '@adminUser'] }, () => {
   before(() => {
     cy.login();
     cy.setUserPreference({ 'show-pre-release': true }, true); // Show pre-release versions so charts with only -rc versions appear on Charts page
@@ -43,7 +43,9 @@ describe('Charts', { testIsolation: 'off', tags: ['@charts', '@adminUser'] }, ()
 
         opaGatekeeper.selectContraintSubtype('k8srequiredlabels').click();
         opaGatekeeper.saveCreateForm().expectToBeEnabled();
-      });
+      }, { allowMissingFromCatalog: true });
+      // allowMissingFromCatalog is set to true to skip tests if the chart is not available in the catalog
+      // linked to issue https://github.com/rancher/dashboard/issues/19923 since opa-gatekeeper is not available in the catalog in current envs
     });
   });
 
@@ -70,7 +72,9 @@ describe('Charts', { testIsolation: 'off', tags: ['@charts', '@adminUser'] }, ()
               expect(elementRect.bottom).to.eq(pageHeight);
               expect(elementRect.bottom).to.eq(viewportHeight);
             });
-          });
+          }, { allowMissingFromCatalog: true });
+          // allowMissingFromCatalog is set to true to skip tests if the chart is not available in the catalog
+          // linked to issue https://github.com/rancher/dashboard/issues/19923 since opa-gatekeeper is not available in the catalog in current envs
         });
       });
     });

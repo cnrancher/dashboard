@@ -20,6 +20,7 @@ import IngressCorsSettings from './IngressCorsSettings';
 import { Banner } from '@components/Banner';
 import Loading from '@shell/components/Loading';
 import IngressDetailEditHelper from '@shell/utils/ingress';
+import { RcSeparator } from '@components/RcSeparator';
 
 export default {
   name:         'CRUIngress',
@@ -41,6 +42,7 @@ export default {
     IngressGeneralSettings,
     IngressCorsSettings,
     Loading,
+    RcSeparator
   },
   mixins: [CreateEditView, FormValidation],
   props:  {
@@ -391,14 +393,14 @@ export default {
             :mode="mode"
             :namespace-secrets="namespaceSecrets"
           />
-          <hr>
+          <RcSeparator />
           <IngressGeneralSettings
             ref="ingressGeneralSettings"
             :value="value"
             class="mb-20"
             :mode="mode"
           />
-          <hr>
+          <RcSeparator />
           <IngressCorsSettings
             ref="ingressCorsSettings"
             :value="value"

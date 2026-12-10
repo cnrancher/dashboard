@@ -6,7 +6,7 @@ import Tab from '@shell/components/Tabbed/Tab';
 import Loading from '@shell/components/Loading';
 import { Banner } from '@components/Banner';
 import DateFormatter from '@shell/components/formatter/Date.vue';
-
+import { RcSeparator } from '@components/RcSeparator';
 export default {
   emits: ['close'],
   props: {
@@ -102,7 +102,8 @@ export default {
     Tab,
     Loading,
     Banner,
-    DateFormatter
+    DateFormatter,
+    RcSeparator
   }
 };
 </script>
@@ -159,7 +160,7 @@ export default {
               />
             </div>
           </div>
-          <hr class="mt-4 mb-4">
+          <RcSeparator class="mt-4 mb-4" />
           <div class="grid gap-4px">
             <div class="flex gap-2">
               <span class="text-$label-color">{{ t('auditLog.table.verb') }}:</span> <span>{{ value?.verb }}</span>
@@ -182,7 +183,7 @@ export default {
               <span class="text-$label-color">{{ t('auditLog.k8sAuditEventDialog.sourceIPs') }}:</span> <span>{{ value?.sourceIPs }}</span>
             </div>
           </div>
-          <hr class="mt-10 mb-10">
+          <RcSeparator class="mt-10 mb-10" />
           <Tabbed
             :default-tab="defaultTab"
             :flat="true"

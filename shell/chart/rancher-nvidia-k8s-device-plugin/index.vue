@@ -10,6 +10,7 @@ import jsyaml from 'js-yaml';
 import cloneDeep from 'lodash/cloneDeep';
 import merge from 'lodash/merge';
 import GpuResources from './GpuResources.vue';
+import { RcSeparator } from '@components/RcSeparator';
 const defaultConfig = {
   version: 'v1',
   sharing: {
@@ -40,6 +41,7 @@ export default {
     LabeledSelect,
     KeyValue,
     GpuResources,
+    RcSeparator
   },
   hasTabs: true,
   emits:   ['register-before-hook'],
@@ -497,7 +499,7 @@ export default {
                   <span v-clean-html="t('rancher-nvidia-k8s-device-plugin.devicePluginOptions.deviceIDStrategy.tip', {}, true)" />
                 </div>
               </div>
-              <hr class="mb-20 mt-20">
+              <RcSeparator class="mb-20 mt-20" />
               <div class="row mb-10">
                 <div class="col span-6">
                   <Checkbox

@@ -29,6 +29,7 @@ import {
 } from '@shell/utils/uiplugins';
 import { isRancherPrime, getVersionData } from '@shell/config/version';
 import { RcButton } from '@components/RcButton';
+import { RcSeparator } from '@components/RcSeparator';
 
 const HARVESTER_REPO = isRancherPrime() ? HARVESTER_RANCHER_REPO : HARVESTER_COMMUNITY_REPO;
 
@@ -41,6 +42,7 @@ export default {
     TypeDescription,
     Loading,
     RcButton,
+    RcSeparator,
   },
 
   props: {
@@ -240,6 +242,19 @@ export default {
 
       // No custom rows limit; 'Table Rows Per Page' preference will be used.
       return null;
+    },
+
+    // Return the logo information based on whether is is Harvester or SUSE Virtualization.
+    logo() {
+      const isSuseVirtualization = this.$store.getters['i18n/global']('Harvester') === 'SUSE Virtualization';
+
+      return !isSuseVirtualization ? {
+        name:   'harvester.png',
+        height: 64
+      } : {
+        name:   'suse-virtualization.svg',
+        height: 36
+      };
     },
 
     // Overrides the AsyncButton's waiting label while an install/upgrade action is being retried
@@ -473,17 +488,14 @@ export default {
         <div class="no-clusters">
           {{ t('harvesterManager.cluster.none') }}
         </div>
-        <hr
-          class="info-section"
-          role="none"
-        >
+        <RcSeparator class="info-section" />
       </div>
     </div>
     <template v-if="harvester.toInstall || harvester.toUpdate || !rows || !rows.length">
       <div class="logo">
         <BrandImage
-          file-name="harvester.png"
-          height="64"
+          :file-name="logo.name"
+          :height="logo.height"
         />
       </div>
       <template v-if="harvester.toInstall || !rows || !rows.length">

@@ -239,7 +239,6 @@ export default {
   SPAN {
     padding: 2px 5px;
     display: inline-block;
-    min-with: 100px;
     min-width: 100px;
     text-align: center;
   }

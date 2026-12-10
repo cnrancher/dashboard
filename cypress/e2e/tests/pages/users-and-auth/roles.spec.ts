@@ -6,12 +6,13 @@ import * as path from 'path';
 import * as jsyaml from 'js-yaml';
 import ProductNavPo from '@/cypress/e2e/po/side-bars/product-side-nav.po';
 import { generateGlobalRolesDataSmall } from '@/cypress/e2e/blueprints/roles/global-roles-get';
-import { BLANK_CLUSTER } from '@shell/store/store-types.js';
+import { BLANK_CLUSTER } from '@/cypress/support/utils/shell';
 import SortableTablePo from '@/cypress/e2e/po/components/sortable-table.po';
 import ClusterDashboardPagePo from '@/cypress/e2e/po/pages/explorer/cluster-dashboard.po';
 import { HeaderPo } from '@/cypress/e2e/po/components/header.po';
 import HomePagePo from '@/cypress/e2e/po/pages/home.po';
 import { qase } from '@/cypress/support/qase';
+import ExportModalPo from '@/cypress/e2e/po/prompts/exportModal.po';
 
 const globalRoleNameYaml = 'test-global-role-yaml';
 const globalRoleYaml = `apiVersion: management.cattle.io/v3
@@ -262,6 +263,7 @@ describe('Roles Templates', { tags: ['@usersAndAuths', '@adminUser'] }, () => {
       roles.list('GLOBAL').elementWithName(globalRoleName).click();
       cy.intercept('GET', '/v1/management.cattle.io.globalroles/*').as('downloadYaml');
       roles.list('GLOBAL').downloadYaml().click();
+      new ExportModalPo().download();
       cy.wait('@downloadYaml', { timeout: 10000 }).its('response.statusCode').should('eq', 200);
       const downloadedFilename = path.join(downloadsFolder, `${ globalRoleName }.yaml`);
 
@@ -361,7 +363,7 @@ describe('Roles Templates', { tags: ['@usersAndAuths', '@adminUser'] }, () => {
     });
   });
 
-  describe('List', { testIsolation: 'off', tags: ['@noVai', '@adminUser'] }, () => {
+  describe('List', { testIsolation: false, tags: ['@adminUser'] }, () => {
     let uniqueRoleName = SortableTablePo.firstByDefaultName('role');
     const globalRolesIdsList: string[] = [];
     const rolesList = roles.list('GLOBAL');
@@ -476,7 +478,6 @@ describe('Roles Templates', { tags: ['@usersAndAuths', '@adminUser'] }, () => {
       const count = initialCount + 26;
 
       cy.waitForRancherResources('v1', 'management.cattle.io.globalroles', count).then((resp: Cypress.Response<any>) => {
-        usersPo.goTo(); // This is needed for the @noVai only world
         RolesPo.navTo();
         roles.waitForPage();
 

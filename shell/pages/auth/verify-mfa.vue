@@ -54,6 +54,11 @@ export default {
         id:   SETTING.BRAND,
         opt:  { url: `/v3/settings/${ SETTING.BRAND }` }
       });
+      uiLoginLandscape = this.$store.dispatch('rancher/find', {
+        type: 'setting',
+        id:   SETTING.UI_LOGIN_LANDSCAPE,
+        opt:  { url: `/v3/settings/${ SETTING.UI_LOGIN_LANDSCAPE }` }
+      });
     }
     if (plSetting.value?.length && plSetting.value !== getVendor()) {
       setVendor(plSetting.value);

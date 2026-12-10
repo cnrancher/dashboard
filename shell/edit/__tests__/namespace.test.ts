@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils';
 import flushPromises from 'flush-promises';
 import Namespace from '@shell/edit/namespace.vue';
+import ContainerResourceLimit from '@shell/components/ContainerResourceLimit.vue';
 import CruResource from '@shell/components/CruResource.vue';
 import { _CREATE, _EDIT } from '@shell/config/query-params';
 
@@ -45,7 +46,7 @@ describe('view Namespace should', () => {
       },
     });
 
-    const limitsUi = wrapper.findComponent('[data-testid="namespace-container-resource-limit"]');
+    const limitsUi = wrapper.findComponent<typeof ContainerResourceLimit>('[data-testid="namespace-container-resource-limit"]');
 
     expect(limitsUi.props().value).toStrictEqual(limits);
   });

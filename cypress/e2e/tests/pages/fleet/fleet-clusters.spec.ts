@@ -11,6 +11,7 @@ import { EXTRA_LONG_TIMEOUT_OPT, LONG_TIMEOUT_OPT, MEDIUM_TIMEOUT_OPT, VERY_LONG
 import { FeatureFlagsPagePo } from '@/cypress/e2e/po/pages/global-settings/feature-flags.po';
 import LoadingPo from '@/cypress/e2e/po/components/loading.po';
 import { qase } from '@/cypress/support/qase';
+import ExportModalPo from '@/cypress/e2e/po/prompts/exportModal.po';
 
 const fleetClusterListPage = new FleetClusterListPagePo();
 const fleetAppBundlesListPage = new FleetApplicationListPagePo();
@@ -23,7 +24,7 @@ const branch = 'master';
 const paths = 'qa-test-apps/nginx-app';
 const downloadsFolder = Cypress.config('downloadsFolder');
 
-describe('Fleet Clusters - bundle manifests are deployed from the BundleDeployment into the downstream cluster', { testIsolation: 'off', tags: ['@fleet', '@adminUser', '@jenkins'] }, () => {
+describe('Fleet Clusters - bundle manifests are deployed from the BundleDeployment into the downstream cluster', { testIsolation: false, tags: ['@fleet', '@adminUser', '@jenkins'] }, () => {
   const region = 'us-west-1';
   const namespace = 'fleet-default';
   let removeCluster = false;
@@ -126,8 +127,11 @@ describe('Fleet Clusters - bundle manifests are deployed from the BundleDeployme
     fleetClusterDetailsPage.waitForPage(null, 'applications');
     fleetClusterDetailsPage.clusterTabs().clickTabWithSelector('[data-testid="btn-applications"]');
 
-    // check cluster labels
-    fleetClusterDetailsPage.clusterLabels().contains('foo: bar').scrollIntoView().should('be.visible');
+    // check cluster labels - re-query the label after scrolling rather than chaining `.should` onto
+    // the scrolled subject: an async re-render (e.g. the app bundles list streaming in) detaches it
+    // and Cypress errors with "subject no longer attached to the DOM" on scrollIntoView.
+    fleetClusterDetailsPage.clusterLabels().contains('foo: bar').scrollIntoView();
+    fleetClusterDetailsPage.clusterLabels().contains('foo: bar').should('be.visible');
 
     // check state
     fleetClusterDetailsPage.appBundlesList().resourceTableDetails(gitRepo, 1).contains('Active');
@@ -246,8 +250,9 @@ describe('Fleet Clusters - bundle manifests are deployed from the BundleDeployme
     FleetClusterListPagePo.navTo();
     fleetClusterListPage.waitForPage();
     headerPo.selectWorkspace(namespace);
-    fleetClusterListPage.list().actionMenu(clusterName).getMenuItem('Download YAML')
+    fleetClusterListPage.list().actionMenu(clusterName).getMenuItem('Export As...')
       .click();
+    new ExportModalPo().download();
 
     const downloadedFilename = path.join(downloadsFolder, `${ clusterName }.yaml`);
 
@@ -408,6 +413,11 @@ describe('Fleet CLuster List - resources', { tags: ['@fleet', '@adminUser'] }, (
 
     fleetClusterListPage.list().resourceTable().sortableTable()
       .checkLoadingIndicatorNotVisible();
+    // Wait for the cluster to reach Active on the list before opening its detail. The detail's
+    // Applications tab loads bundledeployments; navigating before the cluster (and steve's fleet
+    // caches) are ready leaves that request hanging, and with testIsolation off the hung load
+    // sticks across every retry. The passing 'bundle manifests' describe gates on Active the same way.
+    fleetClusterListPage.resourceTableDetails('local', 1).contains('Active', LONG_TIMEOUT_OPT);
     fleetClusterListPage.goToDetailsPage('local');
     fleetClusterDetailsPage.waitForPage(null, 'applications');
     fleetClusterDetailsPage.addAppButton().click();
@@ -448,7 +458,7 @@ describe('Fleet CLuster List - resources', { tags: ['@fleet', '@adminUser'] }, (
     });
   }));
 
-  qase(9704, it('check table headers are available in list and details view', { tags: ['@noVai', '@adminUser'] }, () => {
+  qase(9704, it('check table headers are available in list and details view', { tags: ['@adminUser'] }, () => {
     const clusterName = 'local';
 
     // create gitrepo
@@ -486,7 +496,7 @@ describe('Fleet CLuster List - resources', { tags: ['@fleet', '@adminUser'] }, (
     const expectedHeadersDetailsView = ['State', 'Name', 'Type', 'Source', 'Target', 'Clusters Ready', 'Resources', 'Age'];
 
     // Select flat list
-    fleetClusterDetailsPage.appBundlesList().sortableTable().groupByButtons(0).click();
+    fleetClusterDetailsPage.appBundlesList().sortableTable().groupBy('None');
 
     fleetClusterDetailsPage.appBundlesList().sortableTable()
       .tableHeaderRow()
@@ -498,8 +508,10 @@ describe('Fleet CLuster List - resources', { tags: ['@fleet', '@adminUser'] }, (
 
   after('clean up', () => {
     if (toRemove) {
-      // delete gitrepo
-      cy.deleteRancherResource('v1', `fleet.cattle.io.gitrepos/${ workspace }`, toRemove);
+      // delete gitrepo - tolerate a non-2xx (already gone / still finalizing) like the sibling
+      // cleanup above: a failed assertion here fails the after-all hook, which is not retried and
+      // surfaces as a confusing "cy.task() must only be invoked..." cascade that skips the spec.
+      cy.deleteRancherResource('v1', `fleet.cattle.io.gitrepos/${ workspace }`, toRemove, false);
     }
   });
 });
@@ -510,8 +522,20 @@ describe('Visual Testing', { tags: ['@percy', '@manager', '@adminUser'] }, () =>
     cy.applyDefaultTestTheme();
   });
 
+  // Test isolation clears cookies before every test *and* every retry attempt, so with login only in
+  // `before` a retry (and the `after` hook's api calls) would run logged out and never see the list.
+  beforeEach(() => {
+    cy.login();
+  });
+
   qase(18457, it('should display fleet clusters list page', () => {
+    cy.intercept('GET', '/v1/fleet.cattle.io.clusters?*').as('fleetClustersGet');
+
     fleetClusterListPage.goTo();
+
+    // The sortable table only renders once the list fetch resolves, and checkLoadingIndicatorNotVisible
+    // has a hardcoded 10s window - gate on the real request first.
+    cy.wait('@fleetClustersGet', MEDIUM_TIMEOUT_OPT);
 
     fleetClusterListPage.list().resourceTable().sortableTable().checkVisible();
     fleetClusterListPage.list().resourceTable().sortableTable().checkLoadingIndicatorNotVisible();

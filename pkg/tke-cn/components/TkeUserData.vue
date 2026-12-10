@@ -218,7 +218,7 @@ function onInput(value) {
 .toggle-btn {
   flex-shrink: 0;
   padding: 4px 10px;
-  boder: 0px;
+  border-width: 0px;
   border-radius: 4px;
   background: transparent;
   cursor: pointer;

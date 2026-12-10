@@ -3,7 +3,7 @@ import { NotificationLevel } from '@shell/types/notifications';
 import { READ_SUPPORT_NOTICE, READ_UPCOMING_SUPPORT_NOTICE } from '@shell/store/prefs';
 import { Context, VersionInfo, SupportInfo } from '../types';
 import * as util from '../util'; // To mock removeMatchingNotifications
-import semver from 'semver';
+import semver, { SemVer } from 'semver';
 import day from 'dayjs';
 
 describe('processSupportNotices', () => {
@@ -81,13 +81,16 @@ describe('processSupportNotices', () => {
       upcoming: {} as any
     };
 
-    await processSupportNotices(mockContext, statusInfo, null as any);
+    // `versionInfo` is required and its `version` is a required `SemVer`, so both of these are
+    // states no well-typed caller can produce. The casts cover the `!versionInfo` and
+    // `!versionInfo.version` guards, which are unreachable from TypeScript.
+    await processSupportNotices(mockContext, statusInfo, null as unknown as VersionInfo);
     expect(mockDispatch).not.toHaveBeenCalled();
-    await processSupportNotices(mockContext, statusInfo, { version: null, isPrime: true });
+    await processSupportNotices(mockContext, statusInfo, { version: null as unknown as SemVer, isPrime: true });
     expect(mockDispatch).not.toHaveBeenCalled();
   });
 
-  describe('prime', () => {
+  describe('Prime', () => {
     it('should not add notification if no support status matches', async() => {
       const versionInfo: VersionInfo = { version: semver.coerce('2.13.0')!, isPrime: true };
       const statusInfo: SupportInfo = {
@@ -217,7 +220,7 @@ describe('processSupportNotices', () => {
     });
   });
 
-  describe('community', () => {
+  describe('Community', () => {
     it('should add EOC notification and log when version matches eoc range', async() => {
       const versionInfo: VersionInfo = { version: semver.coerce('2.11.5')!, isPrime: false };
       const statusInfo: SupportInfo = {

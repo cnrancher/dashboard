@@ -5,6 +5,7 @@ import * as path from 'path';
 import * as jsyaml from 'js-yaml';
 import PromptRemove from '@/cypress/e2e/po/prompts/promptRemove.po';
 import { qase } from '@/cypress/support/qase';
+import ExportModalPo from '@/cypress/e2e/po/prompts/exportModal.po';
 
 // const localWorkspace = 'fleet-local';
 const defaultWorkspace = 'fleet-default';
@@ -13,7 +14,7 @@ let removeToken = false;
 const tokenNameList = [];
 const downloadsFolder = Cypress.config('downloadsFolder');
 
-describe('Cluster Registration Tokens', { testIsolation: 'off', tags: ['@fleet', '@adminUser'] }, () => {
+describe('Cluster Registration Tokens', { testIsolation: false, tags: ['@fleet', '@adminUser'] }, () => {
   const fleetTokensListPage = new FleetClusterRegistrationTokenListPagePo();
 
   const headerPo = new HeaderPo();
@@ -105,6 +106,10 @@ describe('Cluster Registration Tokens', { testIsolation: 'off', tags: ['@fleet',
 
       fleetTokensListPage.goTo();
       fleetTokensListPage.waitForPage();
+      // A fresh goTo does not reliably preserve the fleet-default workspace filter, and a token is
+      // only listed in its own workspace - so select it explicitly (as the create test does) before
+      // acting on the row. In another workspace the row is simply absent and no retry can find it.
+      headerPo.selectWorkspace(defaultWorkspace);
       fleetTokensListPage.list().actionMenu(customTokenName).getMenuItem('Clone')
         .click();
       fleetTokenCreateEditPage.waitForPage('mode=clone&as=yaml');
@@ -137,8 +142,11 @@ describe('Cluster Registration Tokens', { testIsolation: 'off', tags: ['@fleet',
 
       fleetTokensListPage.goTo();
       fleetTokensListPage.waitForPage();
-      fleetTokensListPage.list().actionMenu(customTokenName).getMenuItem('Download YAML')
+      // Re-select the workspace so the token is listed (see the Clone test above).
+      headerPo.selectWorkspace(defaultWorkspace);
+      fleetTokensListPage.list().actionMenu(customTokenName).getMenuItem('Export As...')
         .click();
+      new ExportModalPo().download();
 
       const downloadedFilename = path.join(downloadsFolder, `${ customTokenName }.yaml`);
 
@@ -154,6 +162,8 @@ describe('Cluster Registration Tokens', { testIsolation: 'off', tags: ['@fleet',
     qase(8582, it('can delete a cluster registration token', () => {
       fleetTokensListPage.goTo();
       fleetTokensListPage.waitForPage();
+      // Re-select the workspace so the token is listed (see the Clone test above).
+      headerPo.selectWorkspace(defaultWorkspace);
       fleetTokensListPage.list().actionMenu(`${ customTokenName }-clone`).getMenuItem('Delete')
         .click();
       fleetTokensListPage.list().resourceTable().sortableTable()
@@ -181,7 +191,7 @@ describe('Cluster Registration Tokens', { testIsolation: 'off', tags: ['@fleet',
     });
   });
 
-  describe('List', { tags: ['@noVai', '@adminUser'] }, () => {
+  describe('List', { tags: ['@adminUser'] }, () => {
     before(() => {
       cy.login();
     });

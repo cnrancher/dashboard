@@ -1,3 +1,6 @@
+<script setup>
+import { RcSeparator } from '@components/RcSeparator';
+</script>
 <template>
   <PageSwitch>
     <Loading v-if="$fetchState.pending" />
@@ -35,7 +38,7 @@
             <div class="link-content">
               <t :k="fel.label" />
               <i class="icon icon-external-link pull-right" />
-              <hr>
+              <RcSeparator />
               <div class="description"><t :k="fel.description" /></div>
             </div>
           </a>

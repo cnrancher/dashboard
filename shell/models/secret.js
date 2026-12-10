@@ -148,7 +148,7 @@ export default class Secret extends SteveModel {
     const out = [
       {
         label:   this.t('secret.type'),
-        content: this.typeDisplay
+        content: this._type
       }
     ];
 
@@ -211,6 +211,15 @@ export default class Secret extends SteveModel {
     return this.$rootGetters['type-map/optionsFor'](this.type).isEditable;
   }
 
+  /**
+   * Is this a secret that holds a helm release?
+   *
+   * Steve drops `data.release` for secrets with the helm owner label (see steve DropHelmData formatter)
+   */
+  get isHelmRelease() {
+    return this._type === TYPES.HELM_RELEASE || this.metadata?.labels?.owner === 'helm';
+  }
+
   get canDelete() {
     // Deleting a copy / synced secret that was created in a namespace in a project that has a project scoped secret
     // will only be temporary (the parent project scoped secret will recreate it)
@@ -222,7 +231,8 @@ export default class Secret extends SteveModel {
   }
 
   get canEditYaml() {
-    return this.isProjectSecretCopy ? false : super.canEditYaml;
+    // Saving yaml replaces the whole secret, which would wipe the helm release data the API strips out
+    return this.isProjectSecretCopy || this.isHelmRelease ? false : super.canEditYaml;
   }
 
   get keysDisplay() {
@@ -526,6 +536,27 @@ export default class Secret extends SteveModel {
     return color.replace('text-', 'bg-');
   }
 
+  save(opt = {}) {
+    // The API strips the release data from helm secrets, so a PUT would wipe it. Only patch the metadata the edit form can change
+    if ( this.isHelmRelease && this.id && !opt.method ) {
+      return super.save({
+        ...opt,
+        method:  'patch',
+        headers: { 'content-type': 'application/json-patch+json', ...opt.headers },
+        data:    [
+          {
+            op: 'add', path: '/metadata/labels', value: this.metadata?.labels || {}
+          },
+          {
+            op: 'add', path: '/metadata/annotations', value: this.metadata?.annotations || {}
+          },
+        ]
+      });
+    }
+
+    return super.save(...arguments);
+  }
+
   cleanForSave(data, forNew) {
     const val = super.cleanForSave(data, forNew);
 
@@ -538,12 +569,12 @@ export default class Secret extends SteveModel {
     return val;
   }
 
-  async cleanForDownload(yaml) {
+  async cleanForDownload(yaml, opt = {}) {
     // secret resource contains the type attribute
     // ref: https://kubernetes.io/docs/reference/kubernetes-api/config-and-storage-resources/secret-v1/
     // ref: https://kubernetes.io/docs/concepts/configuration/secret/#secret-types
 
-    return steveCleanForDownload(yaml, { rootKeys: ['id', 'links', 'actions'] });
+    return steveCleanForDownload(yaml, { rootKeys: ['id', 'links', 'actions'], ...opt });
   }
 
   /**
@@ -603,10 +634,6 @@ export default class Secret extends SteveModel {
     return this.metadata?.labels?.[UI_PROJECT_SECRET_CLUSTER];
   }
 
-  get projectSecretCopyCluster() {
-    return this.$rootGetters[`${ STORE.MANAGEMENT }/byId`](MANAGEMENT.CLUSTER, this.projectSecretCopyClusterId);
-  }
-
   /**
    * If this is a project scoped secret, or a project scoped secrets's cloned secret, return it's project
    *
@@ -640,6 +667,7 @@ export default class Secret extends SteveModel {
 
     return undefined;
   }
+
 
   get detailLocation() {
     if (this.isProjectScoped) {

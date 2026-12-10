@@ -4,12 +4,12 @@ import { qase } from '@/cypress/support/qase';
 
 const contentsPagePo = new ContentsPagePo();
 
-describe('Contents', { testIsolation: 'off', tags: ['@explorer', '@adminUser'] }, () => {
+describe('Contents', { testIsolation: false, tags: ['@explorer', '@adminUser'] }, () => {
   before(() => {
     cy.login();
   });
 
-  describe('List', { tags: ['@noVai', '@adminUser'] }, () => {
+  describe('List', { tags: ['@adminUser'] }, () => {
     qase(4097, it('validate fleet contents table in empty state', () => {
       fleetContentsNoData();
       contentsPagePo.goTo();
