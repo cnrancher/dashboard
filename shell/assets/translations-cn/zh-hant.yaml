@@ -220,7 +220,7 @@ nav:
   globalMonitoring:
     label: 全局監控
     dashboard: Dashboard
-  harvesterDashboard: Harvester 儀錶板
+  harvesterDashboard: '[[Harvester]] 儀表板'
   pvcStates:
     label: PVC States
     name: rancher-extra-dashboards
@@ -567,16 +567,16 @@ authConfig:
     tokenEndpoint: Token 端點
     authEndpoint: Auth 端點
     reply:
-      info: '在開始設置之前，Azure AD 需要 Rancher Server 的白名單 URL。請確保在 Azure 門戶的回覆 URL 中設置了以下 URL。請注意，白名單 URL 可能需要 5 分鐘才能生效。'
+      info: '在開始設置之前，Microsoft Entra ID 需要 Rancher Server 的白名單 URL。請確保在 Microsoft Entra 管理中心的回覆 URL 中設置了以下 URL。請注意，白名單 URL 可能需要 5 分鐘才能生效。'
       label: 回覆 URL
     updateEndpoint:
       button: 更新端點
       banner:
-        message: '必須更新 Azure AD 身份認證：它使用了 Azure Graph API，該 API 將於 2022 年底棄用。'
+        message: '必須更新 Microsoft Entra ID 身份認證：它使用了 Azure AD Graph API，該 API 已於 2022 年底棄用。'
         linkText: '在此處進行更新。'
       modal:
         title: 是否確認？此更新是不可逆的。
-        body: '<p><b>你可能需要進行額外的更改</b>。請確保 Azure AD 應用已將 Directory.Read.All <b>Application</b> 權限添加到 Microsoft Graph。<br> 如果在 Rancher 中配置 Azure AD 身份認證時自定義了端點，這些端點將不會自動更新。</p>'
+        body: '<p><b>你可能需要進行額外的更改</b>。請確保 Microsoft Entra ID 應用已將 Directory.Read.All <b>Application</b> 權限添加到 Microsoft Graph。<br> 如果在 Rancher 中配置 Microsoft Entra ID 身份認證時自定義了端點，這些端點將不會自動更新。</p>'
   oidc:
     oidc: 配置 OIDC 賬號
     keycloakoidc: 配置 Keycloak OIDC 賬號
@@ -1008,7 +1008,7 @@ catalog:
       basics:
         label: 元數據
         subtext: 設置應用元數據
-        description: 這個過程有助於 {action, select, install { 創建 } upgrade { 升級 } update { 更新 } editVersion { 更新 } downgrade { 降級 } } 這個 {existing, select, true { 應用 } false { Chart} }。首先設置 {vendor} 用來管理應用的基本信息。
+        description: 這個過程有助於 {action, select, install { 創建 } upgrade { 升級 } update { 更新 } editVersion { 更新 } downgrade { 降級 } other { 更新 } } 這個 {existing, select, true { 應用 } false { Chart} other { Chart} }。首先設置 {vendor} 用來管理應用的基本信息。
         nsCreationDescription: "如果你要把應用安裝到新的命名空間，在命名空間字段中輸入其名稱，並選擇它。"
         createNamespace: "將創建命名空間 <code>{namespace}</code>。"
       clusterTplVersion:
@@ -1209,7 +1209,7 @@ cluster:
       label: vSphere
       note: '<b>重要</b>：在附加配置標籤中配置 vSphere 雲提供商和存儲提供商選項。'
     harvester:
-      label: Harvester
+      label: '[[Harvester]]'
     tke:
       deletionProtection:
         cluster: "此集群，{name} 已启用删除保护，无法删除。禁用删除保护并重试。"
@@ -1432,7 +1432,7 @@ cluster:
       kubeconfigContent:
         label: KubeconfigContent
       placeholder: '命名空間/名稱'
-      cluster: 導入的 Harvester 集羣
+      cluster: 導入的 [[Harvester]] 集羣
       affinity:
         namespaces:
           placeholder: 例如：default,system,base
@@ -1456,19 +1456,19 @@ cluster:
     label: 集羣描述
     placeholder: 輸入可以描述該集羣的文本
   harvester:
-    importNotice: 導入 Harvester 集羣的方式：
+    importNotice: 導入 [[Harvester]] 集羣的方式：
     warning:
-      label: 這是一個 Harvester 集羣 - 請啓用 Harvester 功能開關以對其進行管理。
+      label: 這是一個 [[Harvester]] 集羣 - 請啓用 [[Harvester]] 功能開關以對其進行管理。
       state: 警告
       cloudProvider:
-        incompatible: 由於當前的 Harvester 版本與所選的 RKE2 Kubernetes 版本不兼容，因此你無法選擇 Harvester cloud provider。請單擊 <a target="_blank" rel="noopener noreferrer nofollow" href="https://www.suse.com/suse-harvester/support-matrix/all-supported-versions">此處</a>查看支持的 Kubernetes 版本。
+        incompatible: 由於當前的 [[Harvester]] 版本與所選的 RKE2 Kubernetes 版本不兼容，因此你無法選擇 [[Harvester]] cloud provider。請單擊 <a target="_blank" rel="noopener noreferrer nofollow" href="https://www.suse.com/suse-harvester/support-matrix/all-supported-versions">此處</a>查看支持的 Kubernetes 版本。
     clusterWarning: |-
       還有 {count, plural,
-      =1 {1 個 Harvester 集羣未顯示}
-      other { # 個 Harvester 集羣未顯示}
+      =1 {1 個 [[Harvester]] 集羣未顯示}
+      other { # 個 [[Harvester]] 集羣未顯示}
       }
     registration:
-      step1: "1. 前往目標 Harvester UI 的<code>高級設置</code>頁面。"
+      step1: "1. 前往目標 [[Harvester]] UI 的<code>高級設置</code>頁面。"
       step2: '2. 找到<code>cluster-registration-url</code>設置項，並點擊<code><i class="icon icon-actions" ></i></code> -> <code>編輯設置</code>按鈕。'
       step3: "3. 輸入以下注冊 URL，並點擊<code>保存</code>。"
       step4: "註冊 URL"
@@ -2074,7 +2074,7 @@ cluster:
     google: Google GCE
     googlegke: Google GKE
     gke: Google GKE
-    harvester: Harvester
+    harvester: '[[Harvester]]'
     huaweicce: 華爲 CCE
     import: 通用
     imported: 已導入
@@ -2278,8 +2278,16 @@ cluster:
     label: 輪換證書
     modalTitle: 輪換集羣證書
     services: 服務
-    allServices: 輪換所有服務證書
+    allServices: 所有服務
     selectService: 輪換單個服務證書
+    description: 將簽發新證書，受影響的服務會重新啓動。輪換完成前，集羣狀態顯示爲 'Updating'。
+    deselect: 取消選擇 {service}
+    more: +{count} 個
+    placeholder: 選擇一個或多個服務
+    reset: 重置
+    rotate: 輪換證書
+    selectedServices: 選定的服務
+    selectionSummary: 已選擇 {count}/{total} 個服務。僅這些服務會重新啓動。
   toggle:
     v1: RKE1
     v2: RKE2/K3s
@@ -2599,21 +2607,21 @@ fleet:
   clusters:
     harvester: |-
       還有 {count, plural,
-      =1 {1個 Harvester 集羣未顯示，因爲它不能與持續交付一起使用。}
-      other { #個 Harvester 集羣未顯示，因爲它們不能與持續交付一起使用。}
+      =1 {1個 [[Harvester]] 集羣未顯示，因爲它不能與持續交付一起使用。}
+      other { #個 [[Harvester]] 集羣未顯示，因爲它們不能與持續交付一起使用。}
       }
   tokens:
     harvester: |-
       {count, plural,
-      =1 {1個 Token 未顯示，因爲它屬於不能與持續交付一起使用的 Harvester 集羣。}
-      other {#個 Token 未顯示，因爲它屬於不能與持續交付一起使用的 Harvester 集羣。}
+      =1 {1個 Token 未顯示，因爲它屬於不能與持續交付一起使用的 [[Harvester]] 集羣。}
+      other {#個 Token 未顯示，因爲它屬於不能與持續交付一起使用的 [[Harvester]] 集羣。}
       }
   bundles:
     resources: 資源
     harvester: |-
       {count, plural,
-      =1 {1 個 Bundle 未顯示，因爲它屬於不能與持續交付一起使用的 Harvester 集羣。}
-      other {# 個 Bundle 未顯示，因爲它屬於不能與持續交付一起使用的 Harvester 集羣。}
+      =1 {1 個 Bundle 未顯示，因爲它屬於不能與持續交付一起使用的 [[Harvester]] 集羣。}
+      other {# 個 Bundle 未顯示，因爲它屬於不能與持續交付一起使用的 [[Harvester]] 集羣。}
       }
   fleetSummary:
     noClustersGitRepo: 這個 Git 倉庫不針對任何集羣
@@ -4347,7 +4355,7 @@ persistentVolume:
       cinder-csi-openstack-org: Cinder (CSI)
       csi-vsphere-vmware-com: vSphere (CSI)
       disk-csi-azure-com: Azure 磁盤 (CSI)
-      driver-harvesterhci-io: Harvester (CSI)
+      driver-harvesterhci-io: '[[Harvester]] (CSI)'
       driver-longhorn-io: Longhorn (CSI)
       ebs-csi-aws-com: AWS Elastic Block Store (CSI)
       file-csi-azure-com: Azure 文件 (CSI)
@@ -4873,9 +4881,17 @@ promptSaveAsRKETemplate:
   warning: 此操作將對集羣進行修改，即把新創建的集羣模板和修改應用到集羣中。此操作不能撤銷。
 promptRotateEncryptionKey:
   title: 輪換加密密鑰
-  description: 上次備份 {name} 的備份時間爲 {date}
-  warning: 在繼續操作前，請確保已成功完成集羣的 ETCD 備份。
-  error: 未找到備份
+  description: 輪換會使用新密鑰重新加密此集羣中的所有 Secret。Control Plane 節點逐個重啓期間，集羣將顯示爲 “Updating”，這可能需要幾分鐘時間。
+  warning:
+    noBackup: 未找到此集羣的 ETCD 快照。請先拍攝快照，待其完成後再輪換密鑰，以便在輪換失敗時還原集羣。
+    outdated: 最新快照已是 {days} 天前拍攝的。如果輪換失敗，此後所做的更改將無法還原。
+  error:
+    unableToResolveTargetCluster: 無法解析加密密鑰輪換的目標集羣
+  rotateKeys: 輪換密鑰
+  snapshotInfo:
+    taken: 拍攝於
+    title: 最新 ETCD 快照
+    viewSnapshots: 查看快照
 rancherAlertingDrivers:
   msTeams: 啓用 Microsoft Teams 通知
   sms: 啓用短信通知
@@ -4944,7 +4960,8 @@ rbac:
         description: |-
           控制 {isUser, select,
           true {用戶}
-          false {組}} 管理整個 {appName} 安裝的權限。
+          false {組}
+          other {組}} 管理整個 {appName} 安裝的權限。
       custom:
         label: 自定義
         description: '不是 {vendor} 創建的角色。'
@@ -5087,7 +5104,8 @@ resourceDetail:
     managedWarning: |-
       此 {type} 由 {hasName, select,
         no { {managedBy} 應用}
-        yes { {managedBy} 應用 {appName}}} 管理。在此處所做的更改可能會在下次 {managedBy} 運行時被覆蓋。
+        yes { {managedBy} 應用 {appName}}
+        other { {managedBy} 應用}} 管理。在此處所做的更改可能會在下次 {managedBy} 運行時被覆蓋。
 resourceList:
   head:
     create: 創建
@@ -5722,11 +5740,11 @@ storageClass:
   harvesterhci:
     hostStorageClass:
       label: 主機存儲類
-      placeholder: 主機 Harvester 集羣上的存儲類名稱
-      tooltip: 默認使用主機 Harvester 集羣上的默認存儲類。
-    title: Harvester (CSI)
+      placeholder: 主機 [[Harvester]] 集羣上的存儲類名稱
+      tooltip: 默認使用主機 [[Harvester]] 集羣上的默認存儲類。
+    title: '[[Harvester]] (CSI)'
     warning:
-      unSatisfiesVersion: 請升級 Harvester CSI 驅動版本來使用此功能(csi-driver >= v0.1.15)
+      unSatisfiesVersion: 請升級 [[Harvester]] CSI 驅動版本來使用此功能(csi-driver >= v0.1.15)
 tableHeaders:
   accessKey: Access Key
   address: 地址
@@ -6367,7 +6385,7 @@ workload:
       sysctls: Sysctls
       sysctlsKey: 名稱
     standard: 標準容器
-    terminationState: "最後狀態：以 {lsExitCode}: {lsDescription} 終止，以 {lsStartedAt} 開始，以 {lsFinishedAt} 結束"
+    terminationState: "Last state: Terminated with {lsExitCode}: {lsDescription}, started: {lsStartedAt}, finished: {lsFinishedAt}"
     titles:
       pods: Pod
       container: 容器
@@ -6392,6 +6410,7 @@ workload:
       status: 狀態
       volumeClaimTemplates: 卷聲明模板
       upgrading: 擴縮容和升級策略
+      availability: Availability
   cronSchedule: 調度
   detail:
     services: 服務
@@ -6441,7 +6460,7 @@ workload:
       tip: 保留成功完成 Job 的數量
     suspend: 暫停
   list:
-    errorCannotScale: 無法對 {workloadName} {direction, select, up { 擴容 } down { 縮容 } }
+    errorCannotScale: 無法對 {workloadName} {direction, select, up { 擴容 } down { 縮容 } other { } }
   metrics:
     pod: Pod 指標
     metricsView: 指標視圖
@@ -6771,7 +6790,7 @@ model:
       local: 本地
       multiple: Multiple
       activedirectory: Active Directory
-      azuread: AzureAD
+      azuread: Microsoft Entra ID
       github: GitHub
       keycloak: Keycloak
       ldap: LDAP
@@ -6851,6 +6870,11 @@ typeDescription:
   group.principal: 爲組分配全局角色的操作，僅適用於支持組的外部驗證提供程序。本地授權不支持組。
   logging-extensions.banzaicloud.io.eventtailer: <a href="https://kube-logging.dev/docs/configuration/extensions/kubernetes-event-tailer/" target="_blank" rel="noopener noreferrer nofollow">Event-tailer</a> 監聽 Kubernetes 事件並將其變化傳輸到 stdout，以便 Logging Operator 可以處理它們。
   logging-extensions.banzaicloud.io.hosttailer: <a href="https://kube-logging.dev/docs/configuration/extensions/kubernetes-host-tailer/" target="_blank" rel="noopener noreferrer nofollow">Host-tailer</a> 跟蹤自定義文件並將其變化傳輸到 stdout。這樣 Logging Operator 就可以處理它們。Kubernetes host tailer 允許您跟蹤來自節點的日誌，例如 kubelet、審計日誌或 systemd 日誌。
+  harvesterhci.io.management.cluster: |-
+    {count, plural,
+      one { [[Harvester]] 集羣 }
+      other { [[Harvester]] 集羣 }
+    }
 typeLabel:
   management.cattle.io.token: |-
     {count, plural,
@@ -7515,7 +7539,7 @@ advancedSettings:
     'system-default-registry': '用於所有 Rancher System 容器鏡像的私有鏡像倉庫。如果未指定任何值，則使用容器運行時的默認鏡像倉庫。對於 Docker 和 containerd，默認爲 `docker.io`。'
     'ui-index': 'Cluster Manager UI 的 HTML 索引位置。'
     'ui-dashboard-index': '{appName} UI 的 HTML 索引位置。'
-    'ui-offline-preferred': '控制 UI 資產是由服務器容器在本地提供，還是從 ui-index 和 ui-dashboard-index 設置中定義的遠程 URL 提供。`動態` 選項將在 {appName} 的生產版本中使用本地資產。'
+    'ui-offline-preferred': '控制 UI 資產是由服務器容器在本地提供，還是從 ui-dashboard-index 設置中定義的遠程 URL 提供。`動態` 選項將在 {appName} 的生產版本中使用本地資產。'
     'ui-pl': '自有品牌公司名稱。'
     'ui-issues': "使用 URL 地址發送新的\"提交問題\"報告，而不是讓用戶發送到 GitHub Issue 頁面。"
     'telemetry-opt': '遙測報告加入。'
@@ -7589,7 +7613,7 @@ featureFlags:
     title: 等待重啓
     wait: 重啓需要數分鐘。
   description:
-    harvester: 接入 Harvester，以導入和管理 Harvester 集羣
+    harvester: 接入 [[Harvester]]，以導入和管理 [[Harvester]] 集羣
     unsupported-storage-drivers: 允許使用非默認啓用的存儲提供商和卷插件
     legacy: 啓用舊版功能
     istio-virtual-service-ui: 暴露了一個用戶界面，使用戶能夠創建、讀取、更新和刪除虛擬服務和目標規則，這是 Istio 的流量管理功能。
