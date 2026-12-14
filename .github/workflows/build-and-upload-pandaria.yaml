@@ -105,5 +105,5 @@ jobs:
 
       - name: Upload tar
         run: |
-          aws s3 cp ${{steps.build-embedded.outputs.BUILD_EMBEDED_TGZ}} s3://cn-pandaria-dashboard-ui/release-2.15-cn/ --acl public-read
+          aws s3 cp ${{steps.build-embedded.outputs.BUILD_EMBEDED_TGZ}} s3://cn-pandaria-dashboard-ui/release-2.16-cn/ --acl public-read
   
