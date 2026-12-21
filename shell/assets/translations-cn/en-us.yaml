@@ -11708,6 +11708,7 @@ tableViews:
     shared: Published
     undo: Undo
     unshare: Unpublish
+    removed: The "{name}" view is no longer available. Showing "{view}".
   tabs:
     all: All
     count: '{name} ({count})'
