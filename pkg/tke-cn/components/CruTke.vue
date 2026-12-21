@@ -15,7 +15,8 @@ import SelectCredential from '@shell/edit/provisioning.cattle.io.cluster/SelectC
 import { useCreateEditView } from '../composables/useCreateEditView.js';
 import { CREATOR_PRINCIPAL_ID } from '@shell/config/labels-annotations';
 import { _CREATE, _IMPORT, _VIEW, _EDIT } from '@shell/config/query-params';
-import ClusterMembershipEditor, { canViewClusterMembershipEditor } from '@shell/components/form/Members/ClusterMembershipEditor.vue';
+import ClusterMembershipEditor from '@shell/components/form/Members/ClusterMembershipEditor.vue';
+import { canViewClusterMembershipEditor } from '@shell/utils/membership-permissions';
 import { RadioGroup } from '@components/Form/Radio';
 import Tab from '@shell/components/Tabbed/Tab.vue';
 import Accordion from '@components/Accordion/Accordion.vue';
