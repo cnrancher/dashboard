@@ -160,6 +160,7 @@ export default {
           :capacity="limit.total"
           :used="limit.useful"
           :color-stops="colorStops"
+          bar-size="small"
         >
           <template #title>
             <span>

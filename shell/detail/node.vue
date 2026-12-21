@@ -234,26 +234,6 @@ export default {
           :used="value.cpuUsage"
           bar-size="small"
         />
-      </Card>
-      <Card :title="t('node.detail.glance.consumptionGauge.memory')">
-        <ConsumptionGauge
-          class="mmb-1"
-          :capacity="value.ramAllocatable"
-          :used="value.ramUsage"
-          :number-formatter="memoryFormatter"
-          bar-size="small"
-        />
-      </Card>
-      <Card :title="t('node.detail.glance.consumptionGauge.pods')">
-        <ConsumptionGauge
-          class="mmb-1"
-          :capacity="value.podCapacity"
-          :used="value.podConsumed"
-          :used-label="t('node.detail.glance.consumptionGauge.running')"
-          bar-size="small"
-        />
-      </Card>
-      <Card>
         <ConsumptionGauge
           v-if="value.podRequests.cpu"
           :capacity="value.cpuCapacity"
@@ -266,8 +246,27 @@ export default {
             <span>{{ t('node.detail.glance.consumptionGauge.consumption', amountTemplateValues) }} <span class="ml-10 percentage">/&nbsp;{{ formattedPercentage }}</span></span>
           </template>
         </ConsumptionGauge>
+        <ConsumptionGauge
+          v-if="value.podLimits.cpu"
+          :capacity="value.cpuCapacity"
+          :used="value.cpuLimit"
+          class="mmb-1"
+          bar-size="small"
+        >
+          <template #title="{amountTemplateValues, formattedPercentage}">
+            <span>{{ t('node.detail.glance.consumptionGauge.limit') }}</span>
+            <span>{{ t('node.detail.glance.consumptionGauge.limited', amountTemplateValues) }} <span class="ml-10 percentage">/&nbsp;{{ formattedPercentage }}</span></span>
+          </template>
+        </ConsumptionGauge>
       </Card>
-      <Card>
+      <Card :title="t('node.detail.glance.consumptionGauge.memory')">
+        <ConsumptionGauge
+          class="mmb-1"
+          :capacity="value.ramAllocatable"
+          :used="value.ramUsage"
+          :number-formatter="memoryFormatter"
+          bar-size="small"
+        />
         <ConsumptionGauge
           v-if="value.podRequests.memory"
           :capacity="value.ramAllocatable"
@@ -282,22 +281,6 @@ export default {
             <span>{{ t('node.detail.glance.consumptionGauge.consumption', amountTemplateValues) }} <span class="ml-10 percentage">/&nbsp;{{ formattedPercentage }}</span></span>
           </template>
         </ConsumptionGauge>
-      </Card>
-      <Card>
-        <ConsumptionGauge
-          v-if="value.podLimits.cpu"
-          :capacity="value.cpuCapacity"
-          :used="value.cpuLimit"
-          class="mmb-1"
-          bar-size="small"
-        >
-          <template #title="{amountTemplateValues, formattedPercentage}">
-            <span>{{ t('node.detail.glance.consumptionGauge.limit') }}</span>
-            <span>{{ t('node.detail.glance.consumptionGauge.limited', amountTemplateValues) }} <span class="ml-10 percentage">/&nbsp;{{ formattedPercentage }}</span></span>
-          </template>
-        </ConsumptionGauge>
-      </Card>
-      <Card>
         <ConsumptionGauge
           v-if="value.podLimits.memory"
           :capacity="value.ramAllocatable"
@@ -312,6 +295,15 @@ export default {
             <span>{{ t('node.detail.glance.consumptionGauge.limited', amountTemplateValues) }} <span class="ml-10 percentage">/&nbsp;{{ formattedPercentage }}</span></span>
           </template>
         </ConsumptionGauge>
+      </Card>
+      <Card :title="t('node.detail.glance.consumptionGauge.pods')">
+        <ConsumptionGauge
+          class="mmb-1"
+          :capacity="value.podCapacity"
+          :used="value.podConsumed"
+          :used-label="t('node.detail.glance.consumptionGauge.running')"
+          bar-size="small"
+        />
       </Card>
     </div>
     <div class="spacer" />
