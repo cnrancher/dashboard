@@ -150,7 +150,7 @@ ackCn:
           vcpus: '{val} vCPU'
           memory: '{val} GB'         
       cpu:
-        label: Number of vCPUs
+        label: CPU
         option: '{val} vCPU'
       memory:
         label: Memory
