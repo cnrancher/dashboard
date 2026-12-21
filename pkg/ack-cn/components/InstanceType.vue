@@ -260,6 +260,7 @@ getLocalInstanceTypes();
     :rows="instanceTypeOptions"
     :headers="INSTANCE_TYPE_COLUMNS"
     :table-actions="false"
+    :table-views-layout="false"
     :row-actions="false"
     :rows-per-page="10"
     :paging="true"
