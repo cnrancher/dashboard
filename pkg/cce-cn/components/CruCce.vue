@@ -6,6 +6,7 @@ import CruResource from '@shell/components/CruResource.vue';
 import { useCreateEditView } from '../composables/useCreateEditView.js';
 import LabeledMultiSelect from './LabeledMultiSelect';
 import CCEValidators from '../util/validators';
+import { isRancherSupportedVersion } from '@shell/utils/cnKubernetesVersions';
 import { NORMAN } from '@shell/config/types';
 import NodePool from './NodePool';
 import { CREATOR_PRINCIPAL_ID } from '@shell/config/labels-annotations';
@@ -36,9 +37,6 @@ import ImportCce from './ImportCce';
 import FloatingHelpPanel from './FloatingHelpPanel.vue';
 import PrivateRegistry from '@shell/components/form/PrivateRegistry.vue';
 import { PRIVATE_REGISTRY_CONTEXT } from '@shell/components/form/PrivateRegistry.constants';
-
-const RANCHER_SUPPORTED_MIN_VERSION = 'v1.34';
-const RANCHER_SUPPORTED_MAX_VERSION = 'v1.36';
 
 const props = defineProps({
   mode: {
@@ -433,11 +431,6 @@ function compareKubernetesVersion(a, b) {
   return 0;
 }
 
-function isRancherSupportedVersion(version) {
-  return compareKubernetesVersion(version, RANCHER_SUPPORTED_MIN_VERSION) >= 0 &&
-    compareKubernetesVersion(version, RANCHER_SUPPORTED_MAX_VERSION) <= 0;
-}
-
 function normalizeVersionOption(version) {
   const value = version?.value || version?.version || version?.name || version?.label || version;
 
@@ -492,7 +485,7 @@ function applyKubernetesVersionOptions(versionOptions) {
   options.value.kubernetesVersionOptions = withCurrentVersionOption(list);
 }
 
-// 初始化 Kubernetes 版本：取 API 返回列表第一项，仅新建/未创建成功且 version 为空时填充
+// 初始化 Kubernetes 版本：优先选择 Rancher 支持的版本，仅新建/未创建成功且 version 为空时填充
 function syncCreateVersionDefault() {
   if (!isNewOrUnprovisioned.value) {
     return;
@@ -500,7 +493,7 @@ function syncCreateVersionDefault() {
 
   const versionOptions = options.value.kubernetesVersionOptions || [];
 
-  applyLinkedDefaultIfEmpty(cceConfig.value, 'version', getFirstOptionValue(versionOptions));
+  applyLinkedDefaultIfEmpty(cceConfig.value, 'version', versionOptions.find((item) => item.rancherEnabled)?.value || getFirstOptionValue(versionOptions));
 }
 
 function getFirstNonDefaultOptionValue(list) {

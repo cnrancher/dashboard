@@ -3,6 +3,7 @@ import semver from 'semver';
 import { ref, onMounted, computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
+import { isRancherSupportedVersion } from '@shell/utils/cnKubernetesVersions';
 import { NORMAN } from '@shell/config/types';
 import Loading from '@shell/components/Loading.vue';
 import { useCreateEditView } from '../composables/useCreateEditView.js';
@@ -49,7 +50,6 @@ const props = defineProps({
   }
 });
 
-const SUPPORTED_VERSION_RANGE = '>=1.33.0 <1.37.0';
 const store = useStore();
 const route = useRoute();
 const intl = computed(() => store.getters['i18n/t']);
@@ -469,12 +469,6 @@ async function fetchKubernetesMetadata(regionId) {
   }
 }
 
-function inSupportedRange(version) {
-  const coerced = semver.coerce(version);
-
-  return !SUPPORTED_VERSION_RANGE || (coerced && semver.satisfies(coerced, SUPPORTED_VERSION_RANGE));
-}
-
 const PROXY_MODE_NFTABLES_MIN_VERSION = '1.35.0';
 
 function supportsNftablesProxyMode(version) {
@@ -517,7 +511,7 @@ function processK8sVersions({
     const creatable = !!v.creatable;
     const images = v.images || [];
 
-    if (!value || !inSupportedRange(value)) {
+    if (!value || !isRancherSupportedVersion(value)) {
       continue;
     }
 
@@ -1114,8 +1108,8 @@ const kubernetesSupport = computed(() => {
   const version = ackConfig.value.kubernetesVersion;
 
   return {
-    rancherEnabled: inSupportedRange(version),
-    aliyunEnabled:  inSupportedRange(version),
+    rancherEnabled: isRancherSupportedVersion(version),
+    aliyunEnabled:  isRancherSupportedVersion(version),
   };
 });
 

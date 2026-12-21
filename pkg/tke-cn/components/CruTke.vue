@@ -2,6 +2,7 @@
 import { ref, onMounted, computed, watch } from 'vue';
 import { useStore } from 'vuex';
 import { useRoute } from 'vue-router';
+import { isRancherSupportedVersion } from '@shell/utils/cnKubernetesVersions';
 import { NORMAN } from '@shell/config/types';
 import CruResource from '@shell/components/CruResource.vue';
 import LabeledInput from '@components/Form/LabeledInput/LabeledInput.vue';
@@ -993,15 +994,11 @@ async function handleRegionChange(value) {
   }
 }
 
-const CLUSTER_VERSION_RANGE = ['1.34', '1.35', '1.36'];
-
 function toVersionOption(version) {
-  const enabled = CLUSTER_VERSION_RANGE.some((item) => String(version).startsWith(`${ item }`));
-
   return {
     label:          version,
     value:          version,
-    rancherEnabled: enabled,
+    rancherEnabled: isRancherSupportedVersion(version),
   };
 }
 
