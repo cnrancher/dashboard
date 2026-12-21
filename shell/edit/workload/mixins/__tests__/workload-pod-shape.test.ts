@@ -26,9 +26,10 @@ describe('workload mixin: Pod uses native shape', () => {
 
     return {
       value,
-      spec:      value.spec,
-      isPod:     true,
-      isCronJob: false,
+      spec:            value.spec,
+      isPod:           true,
+      isCronJob:       false,
+      updateStaticPod: jest.fn()
     } as any;
   };
 

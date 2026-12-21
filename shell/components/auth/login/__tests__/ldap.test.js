@@ -36,6 +36,7 @@ describe('component: auth/login/ldap', () => {
         set:    jest.fn(),
         remove: jest.fn()
       },
+      $emit:           jest.fn(),
       encryptPassword: encryptPasswordMock
     };
 

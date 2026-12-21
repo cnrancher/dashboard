@@ -16,6 +16,6 @@ describe('fx: installPlugins', () => {
 
     const shortKey = use.mock.calls.find(([plugin]) => plugin === ShortKey);
 
-    expect(shortKey?.[1].preventContainer).toStrictEqual([MODAL_CONTAINER_SELECTOR, SWITCHER_POPPER_SELECTOR, '.rc-modal']);
+    expect(shortKey?.[1].preventContainer).toStrictEqual([MODAL_CONTAINER_SELECTOR, SWITCHER_POPPER_SELECTOR, '.rc-modal', '.code-editor__container']);
   });
 });

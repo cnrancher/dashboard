@@ -6,7 +6,7 @@ import { getters, state, mutations, I18nState } from '@shell/store/i18n';
 
 // The i18n store imports the en-us yaml, which jest can't parse. The tests below load the small
 // subset of translations they need explicitly, via `loadTranslations`.
-jest.mock('@shell/assets/translations/en-us.yaml', () => ({}));
+jest.mock('@shell/assets/translations-cn/en-us.yaml', () => ({}));
 
 describe('component: KeyValue', () => {
   it.skip('(Vue3 Skip) should display a not encoded value', () => {

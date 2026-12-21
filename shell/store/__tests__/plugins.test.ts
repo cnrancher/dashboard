@@ -62,6 +62,9 @@ describe('plugins store', () => {
         'oracle',
         'pnap',
         'vmwarevsphere',
+        'aliyun',
+        'tencent',
+        'huawei'
       ]);
     });
   });

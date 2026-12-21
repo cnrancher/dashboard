@@ -50,7 +50,7 @@ describe('workload mixin: storage validation', () => {
       global: {
         mocks: {
           $route: { params: { resource: 'apps.statefulset' }, query: {} },
-          $store: { getters: { 'i18n/t': mockT, currentStore: () => 'cluster' } },
+          $store: { getters: { 'i18n/t': mockT, currentStore: () => 'cluster' }, commit: jest.fn() },
         },
       },
     }).vm as any;

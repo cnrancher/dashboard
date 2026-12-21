@@ -62,7 +62,7 @@ describe('component: FileSelector', () => {
     wrapper = mount(FileSelector, {
       props:   { label: 'upload', accept: 'image/jpeg,image/png,image/svg+xml' },
       methods: {},
-      global:  { mocks: {} },
+      global:  { mocks: { $store: { dispatch: jest.fn() } } },
     });
     const readAsTextSpy = jest.spyOn(FileReader.prototype, 'readAsText');
 

@@ -430,7 +430,7 @@ describe('isLoggedIn', () => {
 
 describe('tryInitialSetup', () => {
   it('returns true when login dispatch resolves with status 200', async() => {
-    const store = { dispatch: jest.fn().mockResolvedValue({ _status: 200 }) };
+    const store = { dispatch: jest.fn().mockResolvedValue({ _status: 200 }), getters: { 'management/byId': jest.fn() } };
 
     const result = await tryInitialSetup(store);
 
@@ -445,7 +445,7 @@ describe('tryInitialSetup', () => {
   });
 
   it('returns false when login dispatch resolves with non-200 status', async() => {
-    const store = { dispatch: jest.fn().mockResolvedValue({ _status: 401 }) };
+    const store = { dispatch: jest.fn().mockResolvedValue({ _status: 401 }), getters: { 'management/byId': jest.fn() } };
 
     const result = await tryInitialSetup(store);
 
@@ -453,7 +453,7 @@ describe('tryInitialSetup', () => {
   });
 
   it('returns false when login dispatch throws', async() => {
-    const store = { dispatch: jest.fn().mockRejectedValue(new Error('network error')) };
+    const store = { dispatch: jest.fn().mockRejectedValue(new Error('network error')), getters: { 'management/byId': jest.fn() } };
 
     const result = await tryInitialSetup(store);
 
@@ -461,7 +461,7 @@ describe('tryInitialSetup', () => {
   });
 
   it('uses provided password instead of default', async() => {
-    const store = { dispatch: jest.fn().mockResolvedValue({ _status: 200 }) };
+    const store = { dispatch: jest.fn().mockResolvedValue({ _status: 200 }), getters: { 'management/byId': jest.fn() } };
 
     await tryInitialSetup(store, 'custom-pass');
 

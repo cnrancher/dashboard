@@ -17,6 +17,7 @@ import Password from '@shell/components/form/Password';
 import { configTypeForProvider } from '@shell/models/management.cattle.io.authconfig';
 import AuthProviderList from '@shell/components/auth/login/AuthProviderList.vue';
 import OrDivider from '@shell/components/auth/login/OrDivider.vue';
+import { LOCAL_AUTH_ID, encryptPassword } from '@shell/utils/auth';
 import {
   clearRememberedProviderId,
   getRememberedProviderId,
@@ -28,7 +29,7 @@ import { mapGetters } from 'vuex';
 import { markRaw } from 'vue';
 import { MANAGEMENT, NORMAN, EXT } from '@shell/config/types';
 import { SETTING } from '@shell/config/settings';
-import { LOGIN_ERRORS, LOCAL_AUTH_ID } from '@shell/store/auth';
+import { LOGIN_ERRORS } from '@shell/store/auth';
 import {
   getBrand,
   getVendor,
@@ -37,7 +38,6 @@ import {
 } from '@shell/config/private-label';
 import loadPlugins from '@shell/plugins/plugin';
 import Loading from '@shell/components/Loading';
-import { encryptPassword } from '@shell/utils/auth';
 import { HARVESTER_NAME as HARVESTER } from '@shell/config/features';
 import TabTitle from '@shell/components/TabTitle.vue';
 import { getBrandMeta } from '@shell/utils/brand';

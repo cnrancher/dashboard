@@ -113,7 +113,6 @@ export const SETTING = {
   PANDARIA_ENABLE_HEALTHCHECK_API:               'pandaria-enable-healthcheck-api',
   RESTRICTED_DEFAULT_ADMIN:                      'restricted-default-admin',
   ROTATE_CERTS_IF_EXPIRING_IN_DAYS:              'rotate-certs-if-expiring-in-days',
-  SYSTEM_CATALOG:                                'system-catalog',
   GLOBAL_MONITORING_ENABLED:                     'global-monitoring-enabled',
   GLOBAL_MONITORING_ENABLED_V2:                  'global-monitoring-enabled-v2',
   GLOBAL_MONITORING_CLUSTER_ID:                  'global-monitoring-cluster-id',

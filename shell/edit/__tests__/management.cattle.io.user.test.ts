@@ -2,6 +2,7 @@ import { shallowMount, VueWrapper } from '@vue/test-utils';
 import { _CREATE } from '@shell/config/query-params';
 import UserEdit from '@shell/edit/management.cattle.io.user.vue';
 
+jest.mock('@shell/utils/auth', () => (pw: String) => pw);
 const t = (key: string) => key;
 
 let grbSaveImpl: () => Promise<any> = () => Promise.resolve();
@@ -13,7 +14,7 @@ const GrbStub = {
   methods:  {
     save() {
       return grbSaveImpl();
-    }
+    },
   },
 };
 
@@ -37,10 +38,13 @@ const createWrapper = (user: any): VueWrapper<any> => {
       realMode: _CREATE,
       value:    { id: 'u-abc', username: 'admin5' },
     },
+    data() {
+      return { passwordStrength: 12 };
+    },
     global: {
       mocks: {
         $store: {
-          getters:  { 'management/schemaFor': () => ({}) },
+          getters:  { 'management/schemaFor': () => ({}), 'management/byId': jest.fn() },
           dispatch: jest.fn((action: string) => (action === 'management/create' ? Promise.resolve(user) : Promise.resolve())),
         },
         $router: { replace: jest.fn() },

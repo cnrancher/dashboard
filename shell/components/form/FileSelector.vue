@@ -24,7 +24,7 @@ export function readFileContents(file, asDataUrl = false, asArrayBuffer = false)
 
     if (asDataUrl) {
       reader.readAsDataURL(file);
-    } else if (this.asArrayBuffer) {
+    } else if (asArrayBuffer) {
       reader.readAsArrayBuffer(file);
     } else {
       reader.readAsText(file);

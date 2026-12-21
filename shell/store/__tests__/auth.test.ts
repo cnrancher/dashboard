@@ -234,8 +234,9 @@ describe('action: login', () => {
         return { id: 'github-two', type: 'githubProvider' };
       }
     });
+    const commit = jest.fn();
 
-    await actions.login({ dispatch } as any, { provider: 'github-two', body: { code: 'anyCode' } });
+    await actions.login({ dispatch, commit } as any, { provider: 'github-two', body: { code: 'anyCode' } });
 
     expect(dispatch).toHaveBeenCalledWith(
       'management/request',
