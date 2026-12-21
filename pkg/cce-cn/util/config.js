@@ -1,3 +1,5 @@
+import { SUPPORTED_KUBERNETES_VERSIONS } from '@shell/utils/cnKubernetesVersions';
+
 const DEFAULTCCECONFIG = {
   category:               'CCE',
   huaweiCredentialSecret: '',
@@ -39,26 +41,12 @@ const CLUSTER_TYPES = [
   },
 ];
 
-const KUBERNETESVERSIONS = [
-  {
-    label:          'v1.34',
-    value:          'v1.34',
-    rancherEnabled: true,
-    cceEnabled:     true,
-  },
-  {
-    label:          'v1.35',
-    value:          'v1.35',
-    rancherEnabled: true,
-    cceEnabled:     true,
-  },
-  {
-    label:          'v1.36',
-    value:          'v1.36',
-    rancherEnabled: true,
-    cceEnabled:     true,
-  },
-];
+const KUBERNETESVERSIONS = SUPPORTED_KUBERNETES_VERSIONS.map((value) => ({
+  label:          value,
+  value,
+  rancherEnabled: true,
+  cceEnabled:     true,
+}));
 
 const MANAGEMENT_SCALE_VIRTUAL = [{
   label: '50',
