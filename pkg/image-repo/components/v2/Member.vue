@@ -3,15 +3,6 @@
     v-loading="loading"
     class="member"
   >
-    <div class="member-add">
-      <button
-        class="btn role-primary"
-        :disabled="!isProjectAdmin"
-        @click="showAddModal"
-      >
-        <t k="harborConfig.table.addUser" />
-      </button>
-    </div>
     <HarborTable
       ref="harborTableRef"
       rowSelection
@@ -24,15 +15,33 @@
       :columns="columns"
       :totalCount="totalCount"
       :disableActionButton="disabled || disableActionButton"
-      :subtractHeight="320"
+      :subtractHeight="362"
       @page-change="pageChange"
       @input-search="inputSearch"
       @bulk-remove="bulkRemove"
       @sort-change="sortChange"
       @checkbox-change="selectChange"
+      @checkbox-all="selectChange"
     >
+      <template #toolbar>
+        <button
+          type="button"
+          class="btn role-primary member-action"
+          :disabled="!isProjectAdmin"
+          @click="showAddModal"
+        >
+          <i
+            class="icon icon-plus"
+            aria-hidden="true"
+          />
+          <t k="harborConfig.table.addUser" />
+        </button>
+      </template>
       <template #options>
         <DropDownMenu
+          v-if="selectedRows.length"
+          placement="bottom-start"
+          :distance="12"
           :options="options"
           :propVisible="dropDownMenuVisible"
           @custom-event="bulkAction"
@@ -40,15 +49,17 @@
         >
           <button
             type="button"
-            class="bulk-action btn bg-primary"
+            class="btn role-secondary member-action"
+            :aria-expanded="dropDownMenuVisible"
             :disabled="disabled || disableActionButton"
             @click="showDropDownMenu"
           >
-            <i
-              class="icon icon-play icon-rotate-90 eased mr-5"
-              data-testid="card-collapse-icon-right"
-            />
             {{ t('harborConfig.table.otherOperation.setRole') }}
+            <i
+              class="icon"
+              :class="dropDownMenuVisible ? 'icon-chevron-up' : 'icon-chevron-down'"
+              aria-hidden="true"
+            />
           </button>
         </DropDownMenu>
       </template>
@@ -271,6 +282,8 @@ export default {
         if (this.sortValue !== '') {
           params.sort = this.sortValue;
         }
+        this.selectedRows = [];
+        this.dropDownMenuVisible = false;
         this.loading = true;
         try {
           const members = await this.apiRequest.fetchProjectMembersList(this.project?.project_id, {
@@ -280,7 +293,10 @@ export default {
           });
 
           this.members = members?.length ? members : [];
-          this.totalCount = this.getTotalCount(members) || 0;
+          // Harbor can return the unfiltered project total for an entityname lookup.
+          const completeResult = params.entityname && this.page === 1 && this.members.length < this.page_size;
+
+          this.totalCount = completeResult ? this.members.length : this.getTotalCount(members);
           this.loading = false;
         } catch (e) {
           this.loading = false;
@@ -347,7 +363,7 @@ export default {
       this.fetchMember();
     },
     showDropDownMenu() {
-      this.dropDownMenuVisible = true;
+      this.dropDownMenuVisible = !this.dropDownMenuVisible;
     },
     visibleChange(record) {
       this.dropDownMenuVisible = record;
@@ -417,13 +433,3 @@ export default {
 
 };
 </script>
-<style lang="scss" scoped>
-  .member {
-    position: relative;
-    .member-add {
-      position: absolute;
-      top: -75px;
-      right: 0px;
-    }
-  }
-</style>

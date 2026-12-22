@@ -11,9 +11,9 @@
     </div>
     <HarborTable
       v-else
+      v-model:search-field="extraSearchFields"
       search
       paging
-      hideSelect
       :page="page"
       :loading="loading"
       :rows="rows"
@@ -25,17 +25,6 @@
       @input-search="inputSearch"
       @page-change="pageChange"
     >
-      <select
-        v-model="extraSearchFields"
-      >
-        <option
-          v-for="t in defaultSelectOption"
-          :key="t.label"
-          :value="t.value"
-        >
-          {{ t.label }}
-        </option>
-      </select>
       <template #name="{row}">
         <LabelItem
           :color="row.color"

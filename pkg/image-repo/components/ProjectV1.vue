@@ -48,6 +48,19 @@
           {{ row.name }}
         </router-link>
       </template>
+      <template #access="{ row }">
+        <span
+          class="project-access"
+          :class="{ 'is-public': row.metadata?.public === 'true' }"
+        >
+          <i
+            class="icon"
+            :class="row.metadata?.public === 'true' ? 'icon-globe' : 'icon-lock'"
+            aria-hidden="true"
+          />
+          {{ row.access }}
+        </span>
+      </template>
     </HarborTable>
     <Dialog
       :title="t('harborConfig.newProject')"
@@ -263,6 +276,7 @@ export default {
         },
         {
           field:    'access',
+          slot:     true,
           sortable: true,
           title:    this.t('harborConfig.table.level'),
         },

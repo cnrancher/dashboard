@@ -1,4 +1,5 @@
 <script>
+import LabeledSelect from '@shell/components/form/LabeledSelect';
 import { Table as VxeTable, Column as VxeColumn, VxeUI } from 'vxe-table';
 import { addObject } from '@shell/utils/array';
 import DropDownMenu from '@pkg/image-repo/components/DropDownMenu.vue';
@@ -10,12 +11,13 @@ import { mapGetters } from 'vuex';
 
 export default {
   name:   'HarborTable',
-  emits:  ['checkbox-change', 'checkbox-all', 'bulk-remove', 'input-search', 'sort-change', 'action'],
+  emits:  ['checkbox-change', 'checkbox-all', 'bulk-remove', 'input-search', 'sort-change', 'action', 'update:searchField'],
   mixins: [
     filtering,
     paging,
   ],
   components: {
+    LabeledSelect,
     VxeTable,
     VxeColumn,
     DropDownMenu,
@@ -36,6 +38,10 @@ export default {
       default: () => {
         return [];
       },
+    },
+    searchField: {
+      type:    String,
+      default: null,
     },
     defaultSelectOption: {
       type:    Array,
@@ -74,7 +80,7 @@ export default {
     },
     pagingLabel: {
       type:    String,
-      default: 'sortableTable.paging.generic'
+      default: 'harborConfig.pageRange'
     },
     subSearch: {
       type:    String,
@@ -117,11 +123,14 @@ export default {
       selectedRows:             [],
       defaultSelectSearchQuery: '',
       inputSearchQuery:         '',
-      minHeight:                200,
+      minHeight:                0,
       maxHeight:                0,
     };
   },
   watch: {
+    totalPages() {
+      this.getElementHeight();
+    },
     loading() {
       this.selectedRows = [];
     },
@@ -147,10 +156,10 @@ export default {
     getElementHeight() {
       const screenHeight = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
 
-      const finalHeight = screenHeight - this.subtractHeight;
+      const finalHeight = Math.max(160, screenHeight - this.subtractHeight - (this.paging && this.totalPages > 1 ? 32 : 0));
 
       if (this.autoHide) {
-        this.minHeight = 200;
+        this.minHeight = 80;
         this.maxHeight = 3000;
 
         return ;
@@ -218,7 +227,13 @@ export default {
 
       return filterFields;
     },
-    handleSelectChange() {
+    handleSelectChange(value) {
+      if (this.searchField !== null) {
+        this.$emit('update:searchField', value);
+
+        return;
+      }
+      this.defaultSelectSearchQuery = value;
       this.$emit('input-search', this.getCurrentFilterFields());
     },
     sortChangeEvent(record) {
@@ -250,11 +265,23 @@ export default {
     <div class="table-content">
       <div class="table-actions">
         <div class="table-actions-l">
+          <span
+            v-if="!rowSelection || !selectedRows.length"
+            class="result-count"
+          >
+            {{ t('harborConfig.resultCount', { count: enableFrontendPagination ? filteredRows.length : totalCount }) }}
+          </span>
+          <span
+            v-else
+            class="result-count"
+          >
+            {{ t('harborConfig.selectedCount', { count: selectedRows.length }) }}
+          </span>
           <button
-            v-show="rowSelection"
+            v-if="rowSelection && selectedRows.length"
             type="button"
             :disabled="disableBulkActions"
-            class="bulk-action btn bg-primary"
+            class="bulk-delete"
             @click="remove"
           >
             <i class="icon icon-trash" />
@@ -264,35 +291,61 @@ export default {
         </div>
         <div class="table-slot">
           <slot name="default">
-            <select
-              v-if="!hideSelect"
-              v-model="defaultSelectSearchQuery"
-              @change="handleSelectChange"
+            <LabeledSelect
+              v-if="!hideSelect && defaultSelectOption.length"
+              :value="searchField ?? defaultSelectSearchQuery"
+              class="harbor-filter"
+              size="medium"
+              :options="defaultSelectOption"
+              :searchable="false"
+              :clearable="false"
+              @update:value="handleSelectChange"
             >
-              <option
-                v-for="t in defaultSelectOption"
-                :key="t.label"
-                :value="t.value"
-              >
-                {{ t.label }}
-              </option>
-            </select>
+              <template #option="{ label, value }">
+                <span class="harbor-filter-option">
+                  {{ label }}
+                  <i
+                    v-if="value === (searchField ?? defaultSelectSearchQuery)"
+                    class="icon icon-checkmark"
+                    aria-hidden="true"
+                  />
+                </span>
+              </template>
+            </LabeledSelect>
           </slot>
-          <input
+          <div
             v-if="search"
-            ref="searchQuery"
-            v-model="inputSearchQuery"
-            type="search"
-            class="input-sm search-box"
-            :placeholder="t('sortableTable.search')"
-            @keyup.enter="handleEnterKey"
+            class="table-search"
           >
+            <input
+              ref="searchQuery"
+              v-model="inputSearchQuery"
+              type="search"
+              class="input-sm search-box"
+              :aria-label="t('sortableTable.search')"
+              :placeholder="t('sortableTable.search')"
+              @keyup.enter="handleEnterKey"
+            >
+            <button
+              type="button"
+              class="search-button"
+              :aria-label="t('sortableTable.search')"
+              @click="handleEnterKey"
+            >
+              <i class="icon icon-search" />
+            </button>
+          </div>
+          <slot name="toolbar" />
         </div>
       </div>
       <div v-loading="loading">
         <VxeTable
+          :class="{ 'fit-content-height': autoHide, 'has-paging': paging && totalPages > 1 }"
           :empty-text="t('sortableTable.noRows')"
           :row-config="{isHover: true}"
+          :header-cell-config="{ height: 42 }"
+          :cell-config="{ minHeight: 54 }"
+          :checkbox-config="{ highlight: true }"
           :sort-config="sortConfig"
           :data="pagedRows"
           :scroll-y="{enabled: false}"
@@ -305,7 +358,7 @@ export default {
           <vxe-column
             v-if="rowSelection"
             type="checkbox"
-            width="60"
+            width="44"
           />
           <VxeColumn
             v-for="th in columns"
@@ -342,13 +395,14 @@ export default {
         </VxeTable>
       </div>
       <div
-        v-if="paging"
-        class="paging"
+        v-if="paging && totalPages > 1"
+        class="harbor-paging"
       >
         <button
           type="button"
           class="btn btn-sm role-multi-action"
-          :disabled="page == 1"
+          :aria-label="t('sortableTable.ariaLabel.firstPageBtn')"
+          :disabled="loading || page == 1"
           @click="goToPage('first')"
         >
           <i class="icon icon-chevron-beginning" />
@@ -356,18 +410,19 @@ export default {
         <button
           type="button"
           class="btn btn-sm role-multi-action"
-          :disabled="page == 1"
+          :aria-label="t('sortableTable.ariaLabel.prevPageBtn')"
+          :disabled="loading || page == 1"
           @click="goToPage('prev')"
         >
           <i class="icon icon-chevron-left" />
         </button>
-        <span>
-          {{ pagingDisplay }}
-        </span>
+        <span class="page-summary">{{ pagingDisplay }}</span>
+        <span class="page-number">{{ page }} / {{ totalPages }}</span>
         <button
           type="button"
           class="btn btn-sm role-multi-action"
-          :disabled="page == totalPages"
+          :aria-label="t('sortableTable.ariaLabel.nextPageBtn')"
+          :disabled="loading || page == totalPages"
           @click="goToPage('next')"
         >
           <i class="icon icon-chevron-right" />
@@ -375,66 +430,290 @@ export default {
         <button
           type="button"
           class="btn btn-sm role-multi-action"
-          :disabled="page == totalPages"
+          :aria-label="t('sortableTable.ariaLabel.lastPageBtn')"
+          :disabled="loading || page == totalPages"
           @click="goToPage('last')"
         >
           <i class="icon icon-chevron-end" />
         </button>
-      </div>
-      <div
-        v-else
-        class="paging"
-      >
-        <span>
-          {{ pagingDisplay }}
-        </span>
       </div>
     </div>
   </div>
 </template>
 
 <style lang="scss">
+  .harbor-filter-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 32px;
+    padding: 0 6px;
+  }
+
   .harbor-cn {
     .table-content {
-      margin-top: 10px;
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--sortable-table-row-bg);
+
       .table-actions {
-        margin-bottom: 10px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
         display: flex;
         justify-content: space-between;
-        button {
-          height: 40px;
-          margin-right: 5px;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+
+        .member-action {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          height: 32px;
+          min-height: 0;
+          padding: 0 12px;
+          font-size: 14px;
+          font-weight: 400;
+          white-space: nowrap;
+
+          .icon {
+            font-size: 14px;
+            margin: 0;
+          }
         }
+
         .table-actions-l {
           display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 8px;
+
+          .result-count {
+            color: var(--muted);
+            font-size: 14px;
+            font-variant-numeric: tabular-nums;
+          }
+
+          .bulk-delete {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 0;
+            height: 32px;
+            padding: 0 10px;
+            border: 1px solid color-mix(in srgb, var(--error) 45%, transparent);
+            border-radius: 4px;
+            color: var(--error);
+            background: transparent;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1;
+            cursor: pointer;
+
+            &:hover:not(:disabled) {
+              background: color-mix(in srgb, var(--error) 8%, transparent);
+              border-color: var(--error);
+            }
+
+            &:disabled {
+              border-color: var(--border);
+              color: var(--muted);
+              cursor: not-allowed;
+            }
+
+            .icon {
+              font-size: 14px;
+              line-height: 1;
+            }
+          }
         }
+
         .table-slot {
+          flex: 1 1 320px;
+          justify-content: flex-end;
           display: flex;
-          & input {
-            margin-left: 10px;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 10px;
+          min-width: 0;
+
+          .harbor-filter {
+            width: 156px;
+            max-width: 100%;
+          }
+
+          .table-search {
+            position: relative;
+            flex: 1 1 160px;
+            max-width: 216px;
+            min-width: 0;
+          }
+
+          .search-box {
+            height: 32px;
+            width: 100%;
+            padding: 0 9px 0 31px;
+            font-size: 14px;
+            line-height: 30px;
+            border-radius: 5px;
+            border-color: color-mix(in srgb, var(--muted) 55%, var(--border));
+
+            &:hover {
+              border-color: var(--muted);
+            }
+
+            &:focus {
+              border-color: var(--primary);
+              box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 12%, transparent);
+            }
+
+            &::placeholder {
+              color: var(--muted);
+            }
+          }
+
+          .search-button {
+            position: absolute;
+            color: var(--muted);
+            left: 1px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 0;
+            min-width: 0;
+            top: 1px;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+
+            .icon {
+              font-size: 14px;
+              line-height: 1;
+            }
+
+            &:hover {
+              color: var(--primary);
+            }
           }
         }
       }
+
+      .harbor-paging {
+        // Share the last pixel of the table so adjacent dividers form a single line.
+        position: relative;
+        margin-top: -1px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 8px 16px;
+        gap: 4px;
+        border-top: 1px solid var(--border);
+        font-variant-numeric: tabular-nums;
+
+        .page-summary {
+          order: -1;
+          margin-right: auto;
+          color: var(--muted);
+        }
+
+        .page-number {
+          padding: 0 8px;
+          white-space: nowrap;
+        }
+
+        button {
+          width: 30px;
+          height: 30px;
+          min-height: 0;
+          padding: 0;
+          border: none;
+          background: transparent;
+          color: var(--primary);
+
+          &:disabled {
+            background: transparent;
+            color: var(--muted);
+            opacity: .45;
+          }
+
+          &:hover:not(:disabled) {
+            background: var(--sortable-table-hover-bg);
+          }
+        }
+      }
+
       .vxe-table--render-default {
+        --vxe-ui-font-primary-color: var(--primary);
+        --vxe-ui-table-border-color: var(--border);
+        --vxe-ui-table-row-checkbox-checked-background-color: var(--sortable-table-selected-bg);
+        --vxe-ui-table-row-hover-checkbox-checked-background-color: var(--sortable-table-selected-bg);
+
+        --vxe-ui-table-header-font-weight: 500;
+
+        overflow: hidden;
+
+        &:not(.has-paging) {
+          border-radius: 0 0 8px 8px;
+        }
+
+        .vxe-table--border-line {
+          border: none;
+        }
+
+        // Only content-sized tables already have the outer border under the last row.
+        &.fit-content-height .vxe-body--row:last-child .vxe-body--column {
+          background-image: none;
+        }
+
+        .project-access {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          padding: 4px 10px;
+          border-radius: 12px;
+          font-size: 13px;
+          background: var(--sortable-table-header-bg);
+          color: var(--body-text);
+
+          &.is-public {
+            color: var(--primary);
+            background: color-mix(in srgb, var(--primary) 10%, transparent);
+          }
+
+          .icon {
+            font-size: 13px;
+          }
+        }
+
+        .vxe-header--column,
+        .vxe-body--column {
+          padding: 0;
+        }
+
         .vxe-cell {
           display: flex;
           align-items: center;
-          min-height: 28px;
           white-space: unset !important;
         }
-        .vxe-header--column {
-          .vxe-cell {
-            min-height: 28px;
-            display: flex;
-            align-items: center;
-          }
+
+        .vxe-header--column .vxe-cell {
+          padding: 6px 10px;
         }
-        .vxe-body--column:not(.col--ellipsis) {
-          padding: 8px 5px;
+
+        .vxe-body--column .vxe-cell {
+          padding: 8px 10px;
         }
-        .vxe-header--column:not(.col--ellipsis) {
-          padding: 8px 5px;
+
+        .vxe-cell--checkbox {
+          margin-left: 6px;
         }
+
         .vxe-checkbox--icon {
           font-size: 1.2em;
         }
