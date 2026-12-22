@@ -264,6 +264,8 @@ export default {
       :rows="tableRows"
       :headers="headers"
       :table-actions="false"
+      :table-views-layout="false"
+      :search-max-width="216"
       :row-actions="false"
       :rows-per-page="10"
       :paging="true"
@@ -271,37 +273,35 @@ export default {
       class="mb-20"
     >
       <template #header-left>
-        <div class="row">
-          <div class="col span-3">
-            <LabeledSelect
-              v-model:value="architecture"
-              :mode="mode"
-              :options="architectureOptions"
-              :disabled="disabled"
-              :clearable="false"
-              :placeholder="t('cluster.machineConfig.aliyunecs.instanceType.architecture.label')"
-            />
-          </div>
-          <div class="col span-3">
-            <UnitInput
-              v-model:value="cpu"
-              :mode="mode"
-              placeholder-key="cluster.machineConfig.aliyunecs.instanceType.cpu.label"
-              suffix="vCPU"
-              type="number"
-              :disabled="disabled"
-            />
-          </div>
-          <div class="col span-3">
-            <UnitInput
-              v-model:value="memory"
-              type="number"
-              :mode="mode"
-              placeholder-key="cluster.machineConfig.aliyunecs.instanceType.memory.label"
-              suffix="GiB"
-              :disabled="disabled"
-            />
-          </div>
+        <div class="instance-filters">
+          <LabeledSelect
+            v-model:value="architecture"
+            size="medium"
+            :mode="mode"
+            :options="architectureOptions"
+            :disabled="disabled"
+            :clearable="false"
+            :searchable="false"
+            :aria-label="t('cluster.machineConfig.aliyunecs.instanceType.architecture.label')"
+          />
+          <UnitInput
+            v-model:value="cpu"
+            :mode="mode"
+            placeholder-key="cluster.machineConfig.aliyunecs.instanceType.table.columns.vcpus"
+            :aria-label="t('cluster.machineConfig.aliyunecs.instanceType.cpu.label')"
+            suffix="vCPU"
+            hide-arrows
+            :disabled="disabled"
+          />
+          <UnitInput
+            v-model:value="memory"
+            :mode="mode"
+            placeholder-key="cluster.machineConfig.aliyunecs.instanceType.table.columns.memory"
+            :aria-label="t('cluster.machineConfig.aliyunecs.instanceType.memory.label')"
+            suffix="GiB"
+            hide-arrows
+            :disabled="disabled"
+          />
         </div>
       </template>
       <template #cell:selected="{ row }">
@@ -376,6 +376,26 @@ export default {
   color: var(--body-text);
 }
 
+.aliyun-instance-type {
+  container-type: inline-size;
+}
+
+.instance-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 180px) repeat(2, minmax(0, 156px));
+  gap: 10px;
+}
+
+@container (max-width: 760px) {
+  .instance-filters {
+    grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
+  }
+
+  .selected-instance-card .selected-instance-card__grid {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+}
+
 .selected-instance-card {
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -426,6 +446,54 @@ export default {
     color: var(--body-text);
     word-break: break-word;
     line-height: 1.5;
+  }
+}
+</style>
+
+<style lang="scss">
+.aliyun-instance-type {
+  .fixed-header-actions {
+    align-items: center;
+    padding-bottom: 12px;
+  }
+
+  .bulk {
+    min-width: 0;
+  }
+}
+
+.aliyun-instance-type .instance-filters {
+  .labeled-input {
+    min-height: 32px;
+    height: 32px;
+    padding-right: 0;
+  }
+
+  input[type="number"] {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .labeled-input .addon {
+    padding: 0 10px;
+    color: var(--muted);
+  }
+}
+
+@container (max-width: 760px) {
+  .aliyun-instance-type .fixed-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    .bulk, .search {
+      width: 100%;
+    }
+
+    .search-box {
+      margin-left: 0;
+    }
   }
 }
 </style>
