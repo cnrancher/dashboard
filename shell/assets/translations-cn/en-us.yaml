@@ -715,12 +715,6 @@ authConfig:
     table:
       server: Server
       clientId: Client ID
-    userUniqueIdAttribute:
-      label: Unique User ID
-      tip: Use the globally unique user attribute created by the user to avoid losing user permissions due to changes in the value of this attribute
-    groupUniqueIdAttribute:
-      label: Group Unique ID
-      tip: Use a globally unique property created by a user group to avoid losing user privileges due to a change in the value of the property
     oktaSchema: 'The defaults below are for a generic OpenLDAP server. For more information on the values to use when using the Okta LDAP interface, see: <a target="_blank" rel="noopener noreferrer nofollow" href="https://help.okta.com/en-us/Content/Topics/Directory/LDAP-interface-connection-settings.htm">Okta LDAP Interface connection settings</a>'
     protocol: Protocol
     protocols:

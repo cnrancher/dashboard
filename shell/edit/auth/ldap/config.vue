@@ -355,13 +355,6 @@ export default {
           :mode="mode"
           :label="t('authConfig.ldap.disabledStatusBitmask')"
         />
-        <LabeledInput
-          v-if="!isSamlProvider"
-          v-model:value="model.userUniqueIdAttribute"
-          :mode="mode"
-          :label="t('authConfig.ldap.userUniqueIdAttribute.label')"
-          :tooltip="t('authConfig.ldap.userUniqueIdAttribute.tip')"
-        />
       </div>
       <div class="schema-column">
         <h4>{{ t('authConfig.ldap.groups') }}</h4>
@@ -407,13 +400,6 @@ export default {
           v-model:value="model.groupDNAttribute"
           :mode="mode"
           :label="t('authConfig.ldap.groupDNAttribute')"
-        />
-        <LabeledInput
-          v-if="!isSamlProvider"
-          v-model:value="model.groupUniqueIdAttribute"
-          :mode="mode"
-          :label="t('authConfig.ldap.groupUniqueIdAttribute.label')"
-          :tooltip="t('authConfig.ldap.groupUniqueIdAttribute.tip')"
         />
         <template
           v-if="!isSamlProvider"

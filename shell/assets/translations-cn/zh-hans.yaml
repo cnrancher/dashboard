@@ -513,12 +513,6 @@ authConfig:
     table:
       server: Server IP 地址
       clientId: 客户端 ID
-    userUniqueIdAttribute:
-      label: 用户唯一标识
-      tip: 请使用用户创建后全局唯一的用户属性，避免因该属性值变化导致用户权限丢失
-    groupUniqueIdAttribute:
-      label: 组唯一标识
-      tip: 请使用用户组创建后全局唯一的属性，避免因该属性值变化导致用户权限丢失
     oktaSchema: 以下默认值适用于通用 OpenLDAP Server。有关使用 Okta LDAP 接口时要使用的值，请参阅 <a target="_blank" rel="noopener noreferrer nofollow" href="https://help.okta.com/en-us/Content/Topics/Directory/LDAP-interface-connection-settings.htm">Okta LDAP 接口连接设置</a>
     protocol: 协议
     protocols:
