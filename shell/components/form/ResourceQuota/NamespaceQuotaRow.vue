@@ -111,7 +111,7 @@ export default {
       return {
         maxExponent: this.typeOption?.inputExponent,
         minExponent: this.typeOption?.inputExponent,
-        increment:   this.typeOption?.increment || 1,
+        increment:   this.typeOption?.increment,
         suffix:      this.typeOption?.increment === 1024 ? 'i' : ''
       };
     },
@@ -135,7 +135,7 @@ export default {
       return parseSi(this.prqLimits || 0, this.siOptions);
     },
     max() {
-      return this.projectLimit - this.namespaceContribution;
+      return Math.max(0, this.projectLimit - this.namespaceContribution);
     },
     availableResourceQuotas() {
       return formatSi(this.projectLimit - this.totalContribution, { ...this.siOptions, addSuffixSpace: false });
