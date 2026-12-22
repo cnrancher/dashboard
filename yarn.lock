@@ -5027,13 +5027,13 @@
   resolved "https://registry.npmjs.org/@vue/web-component-wrapper/-/web-component-wrapper-1.3.0.tgz#b6b40a7625429d2bd7c2281ddba601ed05dc7f1a"
   integrity sha512-Iu8Tbg3f+emIIMmI2ycSI8QcEuAUgPTgHwesDU1eKMLE4YC/c/sFbGc70QgMq31ijRftV0R7vCm9co6rldCeOA==
 
-"@vxe-ui/core@^4.4.20":
-  version "4.4.20"
-  resolved "https://registry.npmmirror.com/@vxe-ui/core/-/core-4.4.20.tgz#0f42fc3d3760f827a10689831862aa8201eb6036"
-  integrity sha512-PYsssySS4cK3M2nahIRGcIRjQvnsDA/AB9Ie1fu5zAFRaUGTpyHh62sSRi1qNSsqpDiABEYquOSrexZ/NG6akw==
+"@vxe-ui/core@^4.5.18":
+  version "4.5.18"
+  resolved "https://registry.npmjs.org/@vxe-ui/core/-/core-4.5.18.tgz#f241d6e46a54aead692e4c0e463be1664c373c9e"
+  integrity sha512-CvcaUZDtsQn9z3EKnal4vR0hDpVskVhuoE2uAj2VzXGkNrRw4EnDAax/MS7MU0WvbgmrhIDE8Tgc8jThPG0qMQ==
   dependencies:
-    dom-zindex "^1.0.7"
-    xe-utils "^4.0.12"
+    dom-zindex "^1.0.8"
+    xe-utils "^4.3.0"
 
 "@webassemblyjs/ast@1.14.1", "@webassemblyjs/ast@^1.14.1":
   version "1.14.1"
@@ -8060,7 +8060,7 @@ dom-serializer@^2.0.0:
     domhandler "^5.0.2"
     entities "^4.2.0"
 
-dom-zindex@^1.0.7:
+dom-zindex@^1.0.8:
   version "1.0.8"
   resolved "https://registry.npmjs.org/dom-zindex/-/dom-zindex-1.0.8.tgz#c4d3fb2b4af8c5854c03b41afc898142904f447b"
   integrity sha512-n6UB0BU5pltbvMWNu3zZqnLO35uFvOjTBO/s2GiPbdnfhyVGYLhLxynou/B2QSQEPJR4d398/0jbUZHLNiOmfA==
@@ -16664,7 +16664,7 @@ wsl-utils@^0.1.0:
   dependencies:
     is-wsl "^3.1.0"
 
-xe-utils@^4.0.12:
+xe-utils@^4.0.12, xe-utils@^4.3.0:
   version "4.4.1"
   resolved "https://registry.npmjs.org/xe-utils/-/xe-utils-4.4.1.tgz#4958c8fa2d0b9fd48cafd590e86971e5519a89ad"
   integrity sha512-l7YJifou0a3JhUtfRE9m4p29NnewYiYkukE2W40/9gH4ubNTNkTBOMl4hrmTECXyGMdPYk0h9xcZu0Txc39URg==
