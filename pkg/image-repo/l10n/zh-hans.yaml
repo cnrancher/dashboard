@@ -1,4 +1,7 @@
 harborConfig:
+  selectedCount: "已选 {count} 条"
+  pageRange: "第 {from}–{to} 条，共 {count} 条"
+  resultCount: "共 {count} 条记录"
   labelTableAction:
     edit: 编辑
     delete: 删除

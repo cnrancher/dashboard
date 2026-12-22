@@ -1,4 +1,7 @@
 harborConfig:
+  selectedCount: "{count} selected"
+  pageRange: "{from}–{to} of {count}"
+  resultCount: "{count, plural, =1 {1 result} other {# results}}"
   labelTableAction:
     edit: Edit
     delete: Delete

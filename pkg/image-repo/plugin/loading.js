@@ -1,5 +1,5 @@
 function updateLoading(el, isLoading) {
-  const loadingOverlay = el.querySelector('.v-loading-mask');
+  const loadingOverlay = el.querySelector(':scope > .v-loading-mask');
 
   if (loadingOverlay && !isLoading) {
     try {

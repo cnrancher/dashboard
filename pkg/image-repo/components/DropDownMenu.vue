@@ -16,6 +16,10 @@ export default {
       type:    String,
       default: 'action-menu'
     },
+    distance: {
+      type:    Number,
+      default: undefined
+    },
     placement: {
       type:    String,
       default: 'bottom-end'
@@ -75,6 +79,7 @@ export default {
       :shown="visible"
       :triggers="[]"
       :placement="placement"
+      :distance="distance"
       popperClass="drop-down-menu-cn tooltip popover"
       @auto-hide="hide"
     >
