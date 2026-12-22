@@ -85,7 +85,7 @@
     "@smithy/fetch-http-handler": "5.1.1",
     "@types/semver": "7.7.1",
     "@vee-validate/zod": "4.15.1",
-    "@vxe-ui/core": "^4.4.20",
+    "@vxe-ui/core": "^4.5.18",
     "@xterm/addon-canvas": "0.7.0",
     "@xterm/addon-fit": "0.11.0",
     "@xterm/addon-search": "0.16.0",
