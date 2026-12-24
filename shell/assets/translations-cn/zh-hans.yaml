@@ -223,6 +223,8 @@ nav:
   harvesterDashboard: '[[Harvester]] 仪表板'
   pvcStates:
     label: PVC States
+    timeRange: 时间范围
+    refreshInterval: 刷新间隔
     name: rancher-extra-dashboards
     desc: 用于 Rancher 的 Dashboard 扩展
     appInstall:

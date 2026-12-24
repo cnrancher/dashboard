@@ -314,6 +314,8 @@ nav:
   tools: Tools
   pvcStates:
     label: PVC States
+    timeRange: Time range
+    refreshInterval: Refresh interval
     name: rancher-extra-dashboards
     desc: Extra Dashboards For Rancher
     appInstall:
