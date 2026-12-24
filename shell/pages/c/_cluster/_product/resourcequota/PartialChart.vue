@@ -22,6 +22,24 @@
 <script>
 import * as d3 from 'd3';
 
+export function formatStorage(bytes) {
+  const size = Math.abs(bytes);
+  const unit = size >= 1024 ** 4 ? 'TiB' : size >= 1024 ** 3 ? 'GiB' : 'MiB';
+  const divisor = {
+    MiB: 1024 ** 2, GiB: 1024 ** 3, TiB: 1024 ** 4
+  }[unit];
+
+  return `${ Number((bytes / divisor).toFixed(2)) } ${ unit }`;
+}
+
+export function quotaPercent(value, total) {
+  if (!Number.isFinite(value) || !Number.isFinite(total) || total <= 0) {
+    return 0;
+  }
+
+  return Math.min(100, Math.max(0, value / total * 100));
+}
+
 export default {
   name:  'PartialDonutChart',
   props: {
@@ -35,7 +53,7 @@ export default {
     },
     colors: {
       type:    Array,
-      default: () => ['#eee', '#52c41a', '#DAC342'],
+      default: () => ['var(--progress-bg)', 'var(--primary)', 'var(--warning)'],
     },
     width: {
       type:    Number,
@@ -115,7 +133,7 @@ export default {
       svg
         .append('path')
         .attr('d', backgroundArc())
-        .attr('fill', '#eee')
+        .attr('fill', 'var(--progress-bg)')
         .attr('transform', `translate(${ w / 2 }, ${ h / 2 })`);
 
       const arcGen = d3.arc()
@@ -161,6 +179,7 @@ export default {
       if (this.textBottomEl) this.textBottomEl.remove();
 
       this.textGroupCenter = svg.append('g')
+        .attr('fill', 'var(--body-text)')
         .attr('transform', `translate(${ w / 2 }, ${ h / 2 })`);
 
       this.textGroupCenter.append('text')
@@ -180,7 +199,7 @@ export default {
         .attr('y', h - 70)
         .attr('text-anchor', 'middle')
         .attr('font-size', 13)
-        .attr('fill', '#3497DA')
+        .attr('fill', 'var(--link)')
         .text(this.remainText);
     },
     showTip(event, d) {
@@ -230,7 +249,7 @@ export default {
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .chart-wrapper {
   position: relative;
   display: inline-block;
@@ -238,8 +257,8 @@ export default {
 .tooltip {
   position: absolute;
   pointer-events: none;
-  background: rgba(0, 0, 0, 0.7);
-  color: #fff;
+  background: var(--tooltip-bg);
+  color: var(--tooltip-text);
   padding: 4px 8px;
   font-size: 12px;
   border-radius: 3px;

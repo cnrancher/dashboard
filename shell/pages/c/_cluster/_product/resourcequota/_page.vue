@@ -206,14 +206,15 @@ export default {
   </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
   .quotas-wrapper {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
-    gap: 20px 20px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(520px, 32vw, 660px)), 1fr));
+    gap: 20px;
     align-items: stretch;
   }
   .quota-item {
-    box-sizing: border-box;
+    container-type: inline-size;
+    min-width: 0;
   }
 </style>
