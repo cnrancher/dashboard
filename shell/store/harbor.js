@@ -41,12 +41,16 @@ export const mutations = {
 
 export const actions = {
   apiList({ dispatch }, { commitVal, url = null, headers = null } = {}) {
-    return dispatch('rancher/request', { url, headers: headers || undefined }, { root: true });
+    return dispatch('rancher/request', {
+      url, headers: headers || undefined, redirectUnauthorized: false
+    }, { root: true });
   },
 
   async loadHarborServerUrl({ dispatch, commit }) {
     try {
-      const harborServerUrlSetting = await dispatch('management/find', { type: MANAGEMENT.SETTING, id: 'harbor-server-url' }, { root: true });
+      const harborServerUrlSetting = await dispatch('management/find', {
+        type: MANAGEMENT.SETTING, id: 'harbor-server-url', opt: { redirectUnauthorized: false }
+      }, { root: true });
 
       commit('setHarborServer', harborServerUrlSetting?.value || '');
 
@@ -86,7 +90,7 @@ export const actions = {
 
     commit('setLatestQuery', query);
 
-    dispatch('fetchProjectsAndImages', input );
+    return dispatch('fetchProjectsAndImages', input);
   },
 
   fetchProjectsAndImages({
@@ -113,13 +117,15 @@ export const actions = {
         urls,
       });
 
-      dispatch('loadHarborImageVersions', { searchImage: input, harborRepo: repo } );
+      return dispatch('loadHarborImageVersions', { searchImage: input, harborRepo: repo });
     });
   },
 
   async fetchHarborVersion({ dispatch, commit }) {
     try {
-      const harborVersionSetting = await dispatch('management/find', { type: MANAGEMENT.SETTING, id: 'harbor-version' }, { root: true });
+      const harborVersionSetting = await dispatch('management/find', {
+        type: MANAGEMENT.SETTING, id: 'harbor-version', opt: { redirectUnauthorized: false }
+      }, { root: true });
 
       commit('setHarborVersion', harborVersionSetting?.value || '');
 
