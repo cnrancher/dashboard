@@ -29,10 +29,6 @@ export default {
       type:    Boolean,
       default: true
     },
-    backgroundColor: {
-      type:    String,
-      default: '#1b1c21'
-    },
     theme: {
       type:    String,
       default: 'dark'
@@ -51,123 +47,124 @@ export default {
   },
   data() {
     return {
-      loading: false, error: false, interval: null, errorTimer: null, monitoringVersion: ''
+      loading:           true,
+      error:             false,
+      height:            null,
+      observer:          null,
+      resizeObserver:    null,
+      observedView:      null,
+      animationFrame:    null,
+      errorTimer:        null,
+      monitoringVersion: ''
     };
   },
   computed: {
     currentUrl() {
       return this.computeUrl();
-    },
-    grafanaUrl() {
-      return this.currentUrl.replace('&kiosk', '');
-    },
-    graphWindow() {
-      return this.$refs.frame?.contentWindow;
-    },
-    graphHistory() {
-      return this.graphWindow?.history;
-    },
-    graphDocument() {
-      return this.graphWindow?.document;
-    },
-    height() {
-      const contentWindow = this.$refs.frame?.contentWindow;
-
-      if (this.loading === false && !this.error && contentWindow) {
-        const wrappers = contentWindow.document.querySelectorAll('.dashboard-row-wrapper');
-
-        if (wrappers?.length > 0) {
-          return [...wrappers].reduce((t, c) => {
-            t += (c.offsetHeight + 8);
-
-            return t;
-          }, 0) + 46;
-        }
-
-        return contentWindow.document.querySelector('div.react-grid-layout')?.offsetHeight + 32;
-      }
-
-      return 1034;
-    },
+    }
   },
   watch: {
-    currentUrl(neu) {
-      // Should consider changing `this.graphWindow?.angular` to something like `!loaded && !error`
-      // https://github.com/rancher/dashboard/pull/5802
-      if (this.graphHistory && this.graphWindow?.angular) {
-        this.graphWindow.location.replace(neu);
-      }
-    },
-
-    error(neu) {
-      if (neu) {
-        this.errorTimer = setInterval(() => {
-          this.reload();
-        }, 45000);
-      } else {
-        clearInterval(this.errorTimer);
-        this.errorTimer = null;
-      }
+    currentUrl() {
+      this.startLoading();
     }
-  },
-  mounted() {
-    this.$refs.frame.onload = this.inject;
-    this.poll();
   },
   beforeUnmount() {
-    if (this.interval) {
-      clearInterval(this.interval);
-    }
-
-    if (this.errorTimer) {
-      clearInterval(this.errorTimer);
-    }
+    this.stopWatching();
   },
   methods: {
+    stopWatching() {
+      this.resizeObserver?.disconnect();
+      this.resizeObserver = null;
+      this.observedView = null;
+      this.observer?.disconnect();
+      this.observer = null;
+      cancelAnimationFrame(this.animationFrame);
+      this.animationFrame = null;
+      clearTimeout(this.errorTimer);
+    },
+    startLoading() {
+      this.stopWatching();
+      this.loading = true;
+      this.error = false;
+    },
+    onFrameLoad() {
+      this.stopWatching();
+      // Collapsing all rows removes panels without navigating the iframe.
+      this.loading = false;
+      const doc = this.$refs.frame.contentDocument;
 
-    poll() {
-      if (this.interval) {
-        clearInterval(this.interval);
-        this.interval = null;
+      if (!doc?.body) {
+        this.showError();
+
+        return;
       }
 
-      this.interval = setInterval(() => {
-        try {
-          const graphWindow = this.$refs.frame?.contentWindow;
-          const errorElements = graphWindow.document.getElementsByClassName('alert-error');
-          const errorCornerElements = graphWindow.document.getElementsByClassName(
-            'panel-info-corner--error'
-          );
-          const panelInFullScreenElements =
-            graphWindow.document.getElementsByClassName('panel-in-fullscreen');
-          const panelContainerElements = graphWindow.document.getElementsByClassName('react-grid-item');
-          const err = errorElements.length > 0 || errorCornerElements.length > 0;
-          const loaded = panelInFullScreenElements.length > 0 || panelContainerElements.length > 0;
-          const errorMessageElms = graphWindow.document.getElementsByTagName('pre');
-          const errorMessage = errorMessageElms.length > 0 ? errorMessageElms[0].innerText : '';
-          const isFailure = errorMessage.includes('"status": "Failure"');
-          const isNotFound = errorMessage.includes('"code": 404');
-          const title = graphWindow.document.head?.querySelector('title')?.innerText ?? '';
-          const isGatewayError = /^503|4 Gateway/.test(title);
+      this.injectCss(doc);
+      this.observer = new MutationObserver(() => this.scheduleLayout(doc));
+      this.observer.observe(doc.body, {
+        childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class']
+      });
+      this.updateLayout(doc);
+    },
+    scheduleLayout(doc) {
+      // Changing iframe height during ResizeObserver delivery can trigger another resize.
+      if (this.animationFrame !== null || this.$refs.frame?.contentDocument !== doc) {
+        return;
+      }
 
-          if (err) {
-            throw new Error('An error was detected in the iframe');
-          }
-          if (isNotFound) {
-            throw new Error(errorMessage);
-          }
-          if (isGatewayError) {
-            throw new Error(title);
-          }
-          this.loading = !loaded;
-          this.error = isFailure;
-        } catch (ex) {
-          this.error = ex;
-          this.loading = false;
-          clearInterval(this.interval);
-          this.interval = null;
+      this.animationFrame = requestAnimationFrame(() => {
+        this.animationFrame = null;
+        if (this.$refs.frame?.contentDocument === doc) {
+          this.updateLayout(doc);
         }
-      }, 100);
+      });
+    },
+    showError() {
+      this.stopWatching();
+      this.error = true;
+      this.errorTimer = setTimeout(this.reload, 45000);
+    },
+    updateLayout(doc) {
+      const message = doc.querySelector('pre')?.textContent || '';
+
+      if (doc.querySelector('.alert-error, .panel-info-corner--error') ||
+        /"status"\s*:\s*"Failure"|"code"\s*:\s*404/.test(message) ||
+        /^50[234]\b/.test(doc.title)) {
+        this.showError();
+
+        return;
+      }
+
+      // Grafana includes the dashboard padding and footer in its main view.
+      const rows = doc.querySelectorAll('.dashboard-row-wrapper');
+      const view = rows.length ? doc.querySelector('.main-view--chrome-hidden') : null;
+
+      if (this.observedView !== view) {
+        this.resizeObserver?.disconnect();
+        this.observedView = view;
+        if (view) {
+          this.resizeObserver = new ResizeObserver(() => this.scheduleLayout(doc));
+          this.resizeObserver.observe(view);
+        }
+      }
+
+      const height = view?.offsetHeight;
+
+      if (height) {
+        if (this.height !== height) {
+          this.height = height;
+        }
+
+        return;
+      }
+
+      if (rows.length) {
+        this.height = Array.from(rows).reduce((total, row) => total + row.offsetHeight + 8, 46);
+      } else {
+        const grid = doc.querySelector('.react-grid-layout');
+
+        this.height = grid?.offsetHeight ? grid.offsetHeight + 32 : null;
+      }
     },
     computeFromTo() {
       return {
@@ -210,36 +207,151 @@ export default {
 
       return params;
     },
-    reload(ev) {
-      ev && ev.preventDefault();
+    reload() {
+      this.startLoading();
       this.$refs.frame.contentWindow.location.reload();
-      this.poll();
     },
-    injectCss() {
-      const style = document.createElement('style');
+    injectCss(graphDocument) {
+      const style = graphDocument.createElement('style');
+      const theme = getComputedStyle(this.$refs.frame);
 
-      style.innerHTML = `
-      body {
-        background: ${ this.backgroundColor };
+      // The iframe has a separate document and cannot inherit Rancher's theme.
+      for (const token of ['body-bg', 'body-text', 'border', 'border-radius-md', 'sortable-table-header-bg', 'sortable-table-hover-bg', 'success', 'warning', 'error', 'info', 'deemphasized']) {
+        graphDocument.documentElement.style.setProperty(`--pvc-${ token }`, theme.getPropertyValue(`--${ token }`));
       }
-      body .grafana-app .panel-menu-container {
-        display: none;
-      }
-        body .grafana-app .panel-title .panel-title-text div {
-        display: none;
-      }
+
+      style.textContent = `
+        .main-view--chrome-hidden:has(.dashboard-row-wrapper),
+        .main-view--chrome-hidden [class$="-page-wrapper"]:has(.dashboard-row-wrapper) {
+          flex: none !important;
+          min-height: 0 !important;
+          height: max-content !important;
+        }
+
+        .grafana-app .panel-container, .grafana-app [class$="-panel-container"] {
+          background-color: var(--pvc-body-bg);
+          border: 1px solid var(--pvc-border);
+          border-radius: var(--pvc-border-radius-md);
+          box-shadow: none;
+        }
+
+        .dashboard-row-header {
+          gap: 12px;
+        }
+
+        .dashboard-row-header::after {
+          content: "";
+          flex: 1;
+          border-top: 1px solid var(--pvc-border);
+        }
+
+        .dashboard-row-header button, .grafana-app [class$="-panel-title"] h2 {
+          color: var(--pvc-body-text);
+          font-weight: 600;
+        }
+
+        .dashboard-row-header + div {
+          margin-left: 0;
+          padding-left: 0;
+          border-left: none;
+        }
+
+        .dashboard-row-header + div::before {
+          display: none;
+        }
+
+        /* Let the stat cards share one row and keep charts and tables full width. */
+        .dashboard-row-wrapper .react-grid-layout:has([data-testid^="stat-panel-"]) {
+          height: auto !important;
+        }
+
+        .dashboard-row-wrapper .react-grid-layout:has(> .react-grid-item [data-testid^="stat-panel-"]) {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 16px 0;
+          overflow-x: clip;
+        }
+
+        .dashboard-row-wrapper .react-grid-layout:has(> .react-grid-item [data-testid^="stat-panel-"]) > .react-grid-item {
+          position: relative !important;
+          width: auto !important;
+          transform: none !important;
+          margin: 0;
+          flex: 1 1 var(--pvc-card-width, 100%);
+          min-width: 0;
+          transition: none;
+        }
+
+        .dashboard-row-wrapper .react-grid-item:has([data-testid^="stat-panel-"]) {
+          --pvc-card-width: 150px;
+          height: 88px !important;
+        }
+
+        [data-testid^="stat-panel-"] [class$="-panel-container"] {
+          border: 0;
+          border-radius: 0;
+        }
+
+        .react-grid-item:has([data-testid^="stat-panel-"]) + .react-grid-item:has([data-testid^="stat-panel-"])::before {
+          position: absolute;
+          inset: 8px auto 8px -1px;
+          z-index: 1;
+          content: "";
+          border-left: 1px solid var(--pvc-border);
+        }
+
+        [data-testid^="stat-panel-"] [class$="-panel-title"] {
+          position: absolute;
+          left: 50%;
+          transform: translateX(-50%);
+          max-width: calc(100% - 32px);
+        }
+
+        [data-testid^="timeseries-panel-"] [class$="-panel-header"],
+        [data-testid^="table-panel-"] [class$="-panel-header"],
+        .rdg [role="columnheader"] {
+          background-color: var(--pvc-sortable-table-header-bg);
+          border-bottom: 1px solid var(--pvc-border);
+        }
+
+        .rdg [role="columnheader"] {
+          color: var(--pvc-body-text);
+          font-weight: 500;
+        }
+
+        .rdg-row:hover .rdg-cell {
+          background-color: var(--pvc-sortable-table-hover-bg);
+        }
+
+        [data-testid^="stat-panel-"] [class$="-panel-title"] h2 {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 13px;
+        }
+
+        [data-testid^="stat-panel-"] h2::before {
+          content: "";
+          flex: 0 0 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: var(--pvc-status-color, var(--pvc-deemphasized, #78838f));
+        }
+
+        [data-testid$="Panel header Bound"] { --pvc-status-color: var(--pvc-success, #008761); }
+        [data-testid$="Panel header Available"] { --pvc-status-color: var(--pvc-info, #0075a8); }
+        [data-testid$="Panel header Pending"] { --pvc-status-color: var(--pvc-warning, #e5a000); }
+        [data-testid$="Panel header Failed"], [data-testid$="Panel header Lost"] {
+          --pvc-status-color: var(--pvc-error, #c33);
+        }
+
+        .grafana-app .panel-menu-container,
+        .grafana-app .panel-title .panel-title-text div {
+          display: none;
+        }
       `;
 
-      const graphWindow = this.$refs.frame?.contentWindow;
-      const graphDocument = graphWindow?.document;
-
-      if (graphDocument.head) {
-        graphDocument.head.appendChild(style);
-      }
-    },
-
-    inject() {
-      this.injectCss();
+      graphDocument.head.appendChild(style);
     }
   }
 };
@@ -250,61 +362,43 @@ export default {
     <Banner
       v-if="error"
       color="error"
-      style="z-index: 1000"
     >
-      <div class="text-center">
-        {{ t('grafanaDashboard.failedToLoad') }} <a
-          href="#"
-          @click="reload"
-        >{{ t('grafanaDashboard.reload') }}</a> ({{ error }})
-      </div>
+      {{ t('grafanaDashboard.failedToLoad') }}
+      <button
+        type="button"
+        class="btn role-link"
+        @click="reload"
+      >
+        {{ t('grafanaDashboard.reload') }}
+      </button>
     </Banner>
     <iframe
       v-show="!error"
       ref="frame"
-      :class="{loading, frame: true}"
-      :style="{ height: height + 'px' }"
+      :title="t('nav.pvcStates.label')"
+      :class="{ loading }"
+      :style="{ height: height ? height + 'px' : undefined }"
       :src="currentUrl"
-      frameborder="0"
-      scrolling="no"
+      @load="onFrameLoad"
     />
-    <div v-if="loading">
-      <Loading />
-    </div>
+    <Loading
+      v-if="loading"
+      mode="relative"
+    />
   </div>
 </template>
 
-<style lang='scss' scoped>
+<style lang="scss" scoped>
 .grafana-graph {
   position: relative;
-  min-height: 100%;
-  min-width: 100%;
-
-  & :deep() .content {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    height: 100%;
-    padding: 0;
-  }
-
-  & :deep() .overlay {
-    position: static;
-    background-color: initial;
-  }
 
   iframe {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 20px;
-    bottom: 0;
+    display: block;
     width: 100%;
-    height: 100%;
-    overflow: hidden;
+    height: max(320px, calc(100vh - 220px));
+    min-height: 120px;
+    border: 0;
+    border-radius: inherit;
 
     &.loading {
       visibility: hidden;
