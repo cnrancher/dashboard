@@ -1,6 +1,6 @@
 <script>
 import { mapGetters } from 'vuex';
-import PartialChart from './PartialChart';
+import PartialChart, { formatStorage, quotaPercent } from './PartialChart';
 import LazyImage from '@shell/components/LazyImage';
 import { parseSi } from '@shell/utils/units';
 import { Table as VxeTable, Column as VxeColumn } from 'vxe-table';
@@ -65,7 +65,7 @@ export default {
       if (ns?.length > 0) {
         return ns.map((item) => {
           const allocated = this.convertToLimit(this.quotaKey, item.allocated);
-          let used = this.quotaWithUnits(this.quotaKey, parseInt(allocated, 10), true);
+          let used = this.quotaWithUnits(this.quotaKey, allocated, true);
 
           if ( this.quotaKey === 'requestsCpu' || this.quotaKey === 'limitsCpu') {
             used = used.replace('milli CPUs', 'milli');
@@ -85,8 +85,8 @@ export default {
         const allocated = this.convertToLimit(this.quotaKey, this.resourceQuota.allocated);
         const usage = this.convertToLimit(this.quotaKey, this.resourceQuota.usage);
         const total = this.convertToLimit(this.quotaKey, this.resourceQuota.total);
-        const percentAllocatedOfTotal = (parseInt(allocated, 10) / parseInt(total, 10)) * 100;
-        const percentUsageOfTotal = (parseInt(usage, 10) / parseInt(total, 10)) * 100;
+        const percentAllocatedOfTotal = quotaPercent(allocated, total);
+        const percentUsageOfTotal = quotaPercent(usage, total);
 
         return [100, percentAllocatedOfTotal, percentUsageOfTotal];
       }
@@ -184,7 +184,7 @@ export default {
         return (parseSi(value, 1024) / 1048576);
       case 'requestsStorage':
       case 'requestsStorageClassStorage':
-        return (parseSi(value) / (1024 ** 3));
+        return parseSi(String(value));
       default:
         return parseInt(value, 10);
       }
@@ -192,14 +192,13 @@ export default {
     quotaWithUnits(label, value, readable = false) {
       const cpuNotation = readable ? 'milli CPUs' : 'm';
       const memNotation = readable ? 'MiB' : 'Mi';
-      const storageNotation = readable ? 'GiB' : 'Gi';
 
       if ( label === 'limitsCpu' || label === 'requestsCpu' ) {
         return `${ value }${ cpuNotation }`;
       } else if ( label === 'limitsMemory' || label === 'requestsMemory' ) {
         return `${ value }${ memNotation }`;
       } else if ( label === 'requestsStorage' || label === 'requestsStorageClassStorage' ) {
-        return `${ value }${ storageNotation }`;
+        return formatStorage(value);
       } else if ( label === 'requestsGpuMemory' ) {
         return `${ value } GiB`;
       } else {
@@ -284,26 +283,32 @@ export default {
 
 <style scoped lang="scss">
 .quota-project-item-cn {
-  width: clamp(400px, 100%, 650px);
+  width: 100%;
   margin: 0;
   display: grid;
-  grid-template-columns: 280px minmax(230px, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
+  border-radius: var(--border-radius);
   overflow: hidden;
 
   .quota-project-item-cn-container {
     position: relative;
-    border: 1px solid #ebebeb;
+    border: 1px solid var(--border);
     border-right: none;
     display: flex;
     justify-content: center;
     height: 280px;
-    width: 280px;
   }
   .quota-project-item-cn-table {
-    min-width: 230px;
+    --vxe-ui-layout-background-color: var(--sortable-table-row-bg);
+    --vxe-ui-table-header-background-color: var(--sortable-table-header-bg);
+    --vxe-ui-table-border-color: var(--border);
+    --vxe-ui-font-color: var(--body-text);
+
+    min-width: 0;
     width: 100%;
     max-width: none;
     .icon-image {
+      flex-shrink: 0;
       width: 20px;
       height: 20px;
       margin-right: 5px;
@@ -311,6 +316,21 @@ export default {
       img{
         width: 20px;
       }
+    }
+    .link {
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+  }
+}
+
+@container (max-width: 519px) {
+  .quota-project-item-cn {
+    grid-template-columns: minmax(0, 1fr);
+
+    .quota-project-item-cn-container {
+      border-right: 1px solid var(--border);
+      border-bottom: none;
     }
   }
 }

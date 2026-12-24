@@ -1,6 +1,6 @@
 <script>
 import { mapGetters } from 'vuex';
-import PartialChart from '../PartialChart';
+import PartialChart, { formatStorage, quotaPercent } from '../PartialChart';
 import { parseSi } from '@shell/utils/units';
 
 const quotaName = {
@@ -52,7 +52,7 @@ export default {
       if (this.resourceQuota.total) {
         const usage = this.convertToLimit(this.quotaKey, this.resourceQuota.usage);
         const total = this.convertToLimit(this.quotaKey, this.resourceQuota.total);
-        const percentUsageOfTotal = (parseInt(usage, 10) / parseInt(total, 10)) * 100;
+        const percentUsageOfTotal = quotaPercent(usage, total);
 
         return [100, 0, percentUsageOfTotal];
       }
@@ -135,7 +135,7 @@ export default {
         return (parseSi(value, 1024) / 1048576);
       case 'requestsStorage':
       case 'requestsStorageClassStorage':
-        return (parseSi(value) / (1024 ** 3));
+        return parseSi(String(value));
       default:
         return parseInt(value, 10);
       }
@@ -143,14 +143,13 @@ export default {
     quotaWithUnits(label, value, readable = false) {
       const cpuNotation = readable ? 'milli CPUs' : 'm';
       const memNotation = readable ? 'MiB' : 'Mi';
-      const storageNotation = readable ? 'GiB' : 'Gi';
 
       if ( label === 'limitsCpu' || label === 'requestsCpu' ) {
         return `${ value }${ cpuNotation }`;
       } else if ( label === 'limitsMemory' || label === 'requestsMemory' ) {
         return `${ value }${ memNotation }`;
       } else if ( label === 'requestsStorage' || label === 'requestsStorageClassStorage' ) {
-        return `${ value }${ storageNotation }`;
+        return formatStorage(value);
       } else if ( label === 'requestsGpuMemory' ) {
         return `${ value } GiB`;
       } else {
@@ -186,7 +185,7 @@ export default {
     position: relative;
     width: 310px;
     min-width: 310px;
-    border: 1px solid #ebebeb;
+    border: 1px solid var(--border);
     display: flex;
     justify-content: center;
   }
