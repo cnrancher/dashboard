@@ -202,8 +202,10 @@ export default {
 
     await allHash(fetches);
 
-    await this.$store.dispatch('harbor/fetchHarborVersion');
-    await this.$store.dispatch('harbor/loadHarborServerUrl');
+    // Only suggestions need to wait for Harbor, not the workload form.
+    this.harborSetup = this.$store.dispatch('harbor/loadHarborServerUrl')
+      .then((setting) => setting?.value?.trim() ? this.$store.dispatch('harbor/fetchHarborVersion') : null)
+      .catch(() => null);
 
     if (this.$store.getters[`cluster/canList`]('hami.pandaria.com.resourcetype')) {
       try {
@@ -368,6 +370,7 @@ export default {
       isNamespaceNew:            false,
       idKey:                     ID_KEY,
       allPods:                   [],
+      harborSetup:               null,
 
       systemGpuManagementSchedulerName: '',
       hamiResourceLimtsOptions:         []
@@ -841,7 +844,9 @@ export default {
       ];
     },
     harborImageTagsChoices() {
-      return (this.harbor?.harborImageTags || []).map((h) => h.name);
+      const tags = this.harbor?.harborImageTags;
+
+      return Array.isArray(tags) ? tags.map((tag) => tag?.name).filter(Boolean) : [];
     },
 
     ...mapGetters({ t: 'i18n/t', harbor: 'harbor/all' }),
@@ -1481,8 +1486,16 @@ export default {
       //
     },
 
-    onSearchImages: debounce(function(str) {
-      this.$store.dispatch('harbor/loadImagesInHarbor', str);
+    onSearchImages: debounce(async function(str) {
+      if (!await this.harborSetup) {
+        return;
+      }
+
+      try {
+        await this.$store.dispatch('harbor/loadImagesInHarbor', str);
+      } catch {
+        // Keep manual image entry available when the registry is unreachable.
+      }
     }, 500, { leading: false }),
 
     cleanUpClonedJobData() {

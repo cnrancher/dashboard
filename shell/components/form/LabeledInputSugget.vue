@@ -4,7 +4,6 @@ import { LabeledInput } from '@components/Form/LabeledInput';
 import { get } from '@shell/utils/object';
 import isString from 'lodash/isString';
 import { createPopper } from '@popperjs/core';
-import $ from 'jquery';
 
 export default {
   components: { LabeledInput },
@@ -83,6 +82,19 @@ export default {
     },
   },
 
+  data() {
+    return { dropdownFailed: false };
+  },
+
+  errorCaptured(_error, instance) {
+    // Keep the text field mounted if the optional suggestion dropdown fails.
+    if (instance?.$props?.calculatePosition === this.withPopper) {
+      this.dropdownFailed = true;
+
+      return false;
+    }
+  },
+
   computed: {
     textValue: {
       get() {
@@ -96,62 +108,65 @@ export default {
 
   methods: {
     handleDropdown(c) {
-      const value = c.value || c;
+      const value = c?.value || c;
+
+      if (!isString(value)) {
+        return;
+      }
 
       this.textValue = value;
       this.$emit('onSearch', value);
     },
-    withPopper(dropdownList, component, { width }) {
-      this.$refs['text'].focus();
-      const textEl = this.$refs['text'].$el;
-      /**
-       * We need to explicitly define the dropdown width since
-       * it is usually inherited from the parent with CSS.
-       */
-      const textWidth = $(textEl).width();
+    withPopper(dropdownList) {
+      try {
+        return this.positionMenu(dropdownList);
+      } catch {
+        this.dropdownFailed = true;
+      }
+    },
 
-      dropdownList.style.width = `${ textWidth + 35 }px`;
-      /**
-       * Here we position the dropdownList relative to the $refs.toggle Element.
-       *
-       * The 'offset' modifier aligns the dropdown so that the $refs.toggle and
-       * the dropdownList overlap by 1 pixel.
-       *
-       * The 'toggleClass' modifier adds a 'drop-up' class to the Vue Select
-       * wrapper so that we can set some styles for when the dropdown is placed
-       * above.
-       */
-      const popper = createPopper(component.$refs.toggle, dropdownList, {
+    positionMenu(dropdownList) {
+      this.$refs.text.focus();
+      dropdownList.classList.add('labeled-input-suggest-menu');
+
+      // The menu is appended to the body, so anchor it to the entire field.
+      const field = this.$refs.field;
+
+      dropdownList.style.width = `${ field.getBoundingClientRect().width }px`;
+
+      const popper = createPopper(field, dropdownList, {
         placement: this.placement || 'bottom-start',
         modifiers: [
+          { name: 'offset', options: { offset: [0, -1] } },
           {
-            name:    'offset',
-            options: { offset: [-textWidth - 10, 1] },
-          },
-          {
-            name:    'toggleClass',
+            name:    'menuPlacement',
             enabled: true,
-            phase:   'write',
+            phase:   'beforeWrite',
             fn({ state }) {
-              component.$el.setAttribute('x-placement', state.placement);
+              state.attributes.reference = { 'data-menu-placement': state.placement };
             },
           },
         ],
       });
 
-      /**
-       * To prevent memory leaks Popper needs to be destroyed.
-       * If you return function, it will be called just before dropdown is removed from DOM.
-       */
       return () => popper.destroy();
     },
 
-    change() {
-      this.$emit('onSearch', this.textValue);
+    change(value) {
+      this.$emit('onSearch', value);
     },
 
-    onBlur() {
-      this.$refs['button-dropdown'].closeSearchOptions();
+    onToggleMouseDown(event) {
+      // Focus stays on the text input, so vue-select can't close by blurring its search input.
+      if (this.$refs['button-dropdown']?.dropdownOpen) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.closeDropdown();
+      }
+    },
+
+    closeDropdown() {
+      this.$refs['button-dropdown']?.closeSearchOptions?.();
     },
 
     getOptionLabel(option) {
@@ -179,12 +194,13 @@ export default {
 
 <template>
   <div
-    class="input-container"
+    ref="field"
+    class="labeled-input-suggest"
   >
     <LabeledInput
       ref="text"
       v-model:value="textValue"
-      class="input-string col span-8"
+      :class="{ 'suggest-input': !dropdownFailed }"
       :label="textLabel"
       :placeholder="placeholder"
       :disabled="disabled"
@@ -193,16 +209,13 @@ export default {
       :tooltip="tooltip"
       :rules="rules"
       v-bind="$attrs"
-      @blur="onBlur"
+      @blur="closeDropdown"
       @update:value="change"
     />
     <v-select
+      v-if="!dropdownFailed"
       ref="button-dropdown"
-      class="button-dropdown btn input-action"
-      :class="{
-        disabled,
-        focused,
-      }"
+      class="suggest-toggle"
       v-bind="$attrs"
       :no-drop="false"
       :disabled="isView || disabled"
@@ -219,96 +232,99 @@ export default {
         (opt) => (optionKey ? get(opt, optionKey) : getOptionLabel(opt))
       "
       :get-option-label="(opt) => getOptionLabel(opt)"
+      @mousedown.capture="onToggleMouseDown"
       @update:modelValue="handleDropdown"
     />
   </div>
 </template>
 
-<style lang='scss' scoped>
-.input-container {
+<style lang="scss" scoped>
+.labeled-input-suggest {
   display: flex;
+  min-width: 0;
 
-  & .input-string {
-    padding-right: 0;
-    height: 100%;
-    width: 60%;
-    flex-grow: 1;
+  .suggest-input {
+    flex: 1 1 auto;
+    min-width: 0;
     border-radius: var(--border-radius) 0 0 var(--border-radius);
     border-right: 0;
-    margin-right: -1px;
-    position: relative;
-    display: table;
-    border-collapse: separate;
+
+    &.focused,
+    &:focus-visible {
+      // The toggle already supplies the right edge of the input.
+      outline: none !important;
+      border-color: var(--primary-keyboard-focus);
+    }
   }
 
-  .input-action {
-    margin-left: 0;
+  .suggest-toggle {
+    display: flex;
+    flex: 0 0 40px;
+    border: var(--border-width) solid var(--primary);
     border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    background: var(--primary);
+    color: var(--primary-text);
+
+    &:not(.vs--disabled):hover,
+    &.vs--open {
+      border-color: var(--primary-hover-bg);
+      background: var(--primary-hover-bg);
+      color: var(--primary-hover-text, var(--primary-text));
+    }
+
+    &.vs--disabled {
+      border-color: var(--input-disabled-border);
+      background: var(--input-disabled-bg);
+      color: var(--dropdown-disabled-text);
+    }
+  }
+
+  &[data-menu-placement] .suggest-input {
+    border-color: var(--primary-border);
+  }
+
+  &[data-menu-placement^="bottom"] > * {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  &[data-menu-placement^="top"] > * {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
   }
 }
 
-.button-dropdown {
-  background: var(--accent-btn);
-  border: solid 1px var(--link);
-  color: var(--link);
+:global(.labeled-input-suggest .suggest-toggle .vs__dropdown-toggle) {
+  width: 100%;
+  background: transparent;
+  border: 0;
+}
+
+:global(.labeled-input-suggest .suggest-toggle .vs__selected-options) {
+  display: none;
+}
+
+:global(.labeled-input-suggest .suggest-toggle .vs__actions) {
+  justify-content: center;
+}
+
+:global(.labeled-input-suggest .suggest-toggle .vs__actions::after) {
+  height: auto;
+  margin: 0;
   padding: 0;
+  line-height: 1;
+}
 
-  &.vs--open :deep() {
-    outline: none;
-    box-shadow: none;
-  }
-  :deep(.vs__selected-options) {
-    display: none;
-  }
+:global(.vs__dropdown-menu.labeled-input-suggest-menu) {
+  min-width: 0;
+}
 
-  &:hover {
-    :deep(.vs__dropdown-toggle .vs__actions),
-    :deep(.vs__selected-options) {
-      background: var(--accent-btn-hover);
-    }
-    :deep(.vs__dropdown-toggle .vs__actions) {
-      &:after {
-        color: var(--accent-btn-hover-text);
-      }
-    }
-  }
+:global(.labeled-input-suggest-menu[data-popper-placement^="top"]) {
+  border-radius: var(--border-radius) var(--border-radius) 0 0;
+}
 
-  :deep(> .vs__dropdown-toggle) {
-    width: 100%;
-    display: flex;
-    border: none;
-    background: transparent;
-
-    .vs__actions {
-      justify-content: center;
-
-      &:after {
-        color: var(--link);
-      }
-    }
-  }
-
-  :deep(.vs__actions) {
-    height: 59px;
-    line-height: 18px;
-  }
-
-  :deep(.vs__selected-options) {
-    .vs__selected {
-      margin: unset;
-      border: none;
-
-      button {
-        border: none;
-        background: transparent;
-        color: var(--link);
-      }
-    }
-  }
-
-  :deep(.vs__dropdown-menu) {
-    min-width: unset;
-    width: fit-content;
-  }
+:global(.labeled-input-suggest-menu .vs__dropdown-option) {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 </style>
