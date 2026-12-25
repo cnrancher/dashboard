@@ -309,8 +309,10 @@ export default {
   }
   .push-image-content {
     padding:10px 20px;
-    border: 1px solid #ccc;
-    box-shadow: 0 1px 0.125rem rgba(115,115,115,.25);
+    background: var(--popover-bg);
+    color: var(--popover-text);
+    border: 1px solid var(--popover-border);
+    box-shadow: 0 1px 0.125rem var(--shadow);
     z-index: 10;
   }
   .push-image-command {

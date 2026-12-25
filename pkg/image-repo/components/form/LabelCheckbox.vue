@@ -6,11 +6,10 @@
       :class="{ 'active': isSelected(item), 'label': true }"
       @click="toggleSelection(item)"
     >
-      <img
-        :src="iconSrc"
-        width="10"
-        height="10"
-      >
+      <i
+        class="icon icon-tag-alt"
+        aria-hidden="true"
+      />
       <span>{{ item.name }}</span>
     </div>
   </div>
@@ -33,10 +32,7 @@ export default {
     this.selectedItems = this.selected.map((item) => item);
   },
   data() {
-    return {
-      selectedItems: [],
-      iconSrc:       require('@pkg/image-repo/assets/image/harbor-icon.svg'),
-    };
+    return { selectedItems: [] };
   },
   methods: {
     toggleSelection(item) {
@@ -61,9 +57,9 @@ export default {
 .label {
   position: relative;
   border-radius: 2px;
-  background-color: #fff;
-  color: #666;
-  border: 1px solid #dde6ef;
+  background-color: var(--input-bg);
+  color: var(--input-text);
+  border: 1px solid var(--input-border);
   padding: 10px;
   cursor: pointer;
   max-width: 300px;
@@ -71,8 +67,10 @@ export default {
   display: inline-block;
   line-height: 18px;
   margin: 4px 4px;
-  IMG {
-    margin-right: 3px
+  .icon {
+    color: inherit;
+    font-size: 10px;
+    margin-right: 3px;
   }
   span {
     word-wrap:break-word;
@@ -80,6 +78,8 @@ export default {
 }
 
 .active {
-  background-color: #9da3db;
+  background-color: var(--active);
+  border-color: var(--active);
+  color: var(--on-active);
 }
 </style>

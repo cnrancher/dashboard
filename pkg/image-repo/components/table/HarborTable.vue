@@ -450,7 +450,13 @@ export default {
     padding: 0 6px;
   }
 
+  .theme-dark .harbor-cn {
+    --harbor-error-color: var(--error-text);
+  }
+
   .harbor-cn {
+    --harbor-error-color: var(--error);
+
     .table-content {
       margin-top: 12px;
       border: 1px solid var(--border);
@@ -504,9 +510,9 @@ export default {
             min-height: 0;
             height: 32px;
             padding: 0 10px;
-            border: 1px solid color-mix(in srgb, var(--error) 45%, transparent);
+            border: 1px solid color-mix(in srgb, var(--harbor-error-color) 45%, transparent);
             border-radius: 4px;
-            color: var(--error);
+            color: var(--harbor-error-color);
             background: transparent;
             font-size: 14px;
             font-weight: 400;
@@ -514,8 +520,8 @@ export default {
             cursor: pointer;
 
             &:hover:not(:disabled) {
-              background: color-mix(in srgb, var(--error) 8%, transparent);
-              border-color: var(--error);
+              background: color-mix(in srgb, var(--harbor-error-color) 8%, transparent);
+              border-color: var(--harbor-error-color);
             }
 
             &:disabled {
@@ -566,8 +572,8 @@ export default {
             }
 
             &:focus {
-              border-color: var(--primary);
-              box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 12%, transparent);
+              border-color: var(--active);
+              box-shadow: 0 0 0 2px color-mix(in srgb, var(--active) 12%, transparent);
             }
 
             &::placeholder {
@@ -598,7 +604,7 @@ export default {
             }
 
             &:hover {
-              color: var(--primary);
+              color: var(--active);
             }
           }
         }
@@ -634,7 +640,7 @@ export default {
           padding: 0;
           border: none;
           background: transparent;
-          color: var(--primary);
+          color: var(--active);
 
           &:disabled {
             background: transparent;
@@ -649,7 +655,15 @@ export default {
       }
 
       .vxe-table--render-default {
-        --vxe-ui-font-primary-color: var(--primary);
+        --vxe-ui-font-color: var(--body-text);
+        --vxe-ui-font-primary-color: var(--active);
+        --vxe-ui-font-lighten-color: var(--deemphasized);
+        --vxe-ui-input-border-color: var(--input-border);
+        --vxe-ui-input-disabled-color: var(--input-disabled-text);
+        --vxe-ui-layout-background-color: var(--sortable-table-row-bg);
+        --vxe-ui-table-header-background-color: var(--sortable-table-header-bg);
+        --vxe-ui-table-header-font-color: var(--body-text);
+        --vxe-ui-table-row-hover-background-color: var(--sortable-table-hover-bg);
         --vxe-ui-table-border-color: var(--border);
         --vxe-ui-table-row-checkbox-checked-background-color: var(--sortable-table-selected-bg);
         --vxe-ui-table-row-hover-checkbox-checked-background-color: var(--sortable-table-selected-bg);
@@ -682,8 +696,8 @@ export default {
           color: var(--body-text);
 
           &.is-public {
-            color: var(--primary);
-            background: color-mix(in srgb, var(--primary) 10%, transparent);
+            color: var(--on-tertiary);
+            background: var(--tertiary);
           }
 
           .icon {

@@ -126,12 +126,13 @@ export default {
         text-align: center;
         white-space: nowrap;
         vertical-align: middle;
-        background-color: #EFEFEF;
+        background-color: var(--toggle-off-bg);
+        color: var(--body-text);
         cursor: pointer;
       }
       .active {
-        background-color: var(--accent-btn);
-        color: var(--primary);
+        background-color: var(--active);
+        color: var(--on-active);
       }
     }
     .footer {

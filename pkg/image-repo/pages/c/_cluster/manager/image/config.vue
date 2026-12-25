@@ -1,6 +1,9 @@
 <template>
   <Loading v-if="$fetchState.pending" />
-  <div v-else>
+  <div
+    v-else
+    class="harbor-config"
+  >
     <PageHeader>
       <template #title>
         {{ t('harborConfig.title') }}
@@ -36,3 +39,10 @@ export default {
   computed: { ...mapGetters({ isAdmin: 'auth/isAdmin' }) }
 };
 </script>
+
+<style lang="scss" scoped>
+.theme-dark .harbor-config {
+  --input-disabled-text: var(--input-label);
+  --input-disabled-label: var(--deemphasized);
+}
+</style>

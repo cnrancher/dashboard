@@ -132,15 +132,15 @@ export default {
   border: 0px !important;
   .button-dropdown {
     background-color: transparent;
-    color: var(--primary);
+    color: var(--on-tertiary);
     border-radius: 2px;
     box-shadow: none;
     &:hover {
-      background-color: var(--accent-btn);
+      background-color: var(--tertiary);
       opacity: 1;
     }
     &:focus {
-      background-color: var(--accent-btn);
+      background-color: var(--tertiary);
       opacity: 1;
     }
   }
@@ -154,6 +154,7 @@ export default {
   .menu {
     z-index: z-index('dropdownContent');
     min-width: 145px;
+    background: var(--dropdown-bg);
     color: var(--dropdown-text);
     LI {
       align-items: center;
