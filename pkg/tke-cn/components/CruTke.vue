@@ -1461,7 +1461,7 @@ function handleZoneChange() {
     />
     <div
       v-if="hasCredential"
-      class="mt-10"
+      class="tke-form mt-10"
       data-testid="crutke-form"
     >
       <div
@@ -1820,6 +1820,9 @@ function handleZoneChange() {
   </CruResource>
 </template>
 <style scoped lang="scss">
+.theme-dark .tke-form {
+  --tke-error-color: var(--error-text);
+}
 .cluster-basic-card {
   padding: 20px;
   border: 1px solid var(--border);
@@ -1857,7 +1860,7 @@ function handleZoneChange() {
   color: var(--body-text);
 }
 .required-mark {
-  color: var(--error);
+  color: var(--tke-error-color, var(--error));
 }
 .network-option-card {
   padding: 14px 16px;
@@ -1893,7 +1896,7 @@ function handleZoneChange() {
   min-height: 20px;
 }
 .cluster-cidr-field__icon {
-  color: var(--error);
+  color: var(--tke-error-color, var(--error));
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
@@ -1902,7 +1905,7 @@ function handleZoneChange() {
   max-width: 260px;
   padding: 8px 10px;
   border-radius: 6px;
-  color: var(--error);
+  color: var(--popover-text);
   font-size: 12px;
   line-height: 1.5;
 }

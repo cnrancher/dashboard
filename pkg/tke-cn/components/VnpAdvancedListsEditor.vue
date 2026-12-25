@@ -229,20 +229,20 @@ function setTaint(i, key, val) {
 }
 .btn-link:disabled,
 .btn-link.disabled {
-  color: var(--disabled-text, #9ca3af);
+  color: var(--disabled-text);
   cursor: not-allowed;
   opacity: 1;
 }
 .btn-danger {
   background:transparent;
   border:none;
-  color:var(--error);
+  color: var(--tke-error-color, var(--error));
   cursor:pointer;
   padding:0;
 }
 .btn-danger:disabled,
 .btn-danger.disabled {
-  color: var(--disabled-text, #9ca3af);
+  color: var(--disabled-text);
   cursor: not-allowed;
   opacity: 1;
 }

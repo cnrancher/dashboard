@@ -705,7 +705,7 @@ watch(
   align-items: center;
 }
 .required-mark {
-  color: var(--error);
+  color: var(--tke-error-color, var(--error));
 }
 .card-container {
   padding: 10px;
@@ -715,7 +715,7 @@ watch(
 }
 .title {
   margin: 0 0 10px;
-  color: #1f2937;
+  color: var(--body-text);
   font-size: 16px;
   font-weight: 700;
 }
@@ -742,7 +742,7 @@ watch(
   border: 1px solid var(--primary);
   border-radius: var(--border-radius);
   background: var(--primary);
-  color: var(--primary-text, #fff);
+  color: var(--primary-text);
   cursor: pointer;
 }
 .btn-ghost {
@@ -750,7 +750,7 @@ watch(
   border: 1px solid var(--border);
   border-radius: var(--border-radius);
   background: transparent;
-  color: var(--text);
+  color: var(--body-text);
   cursor: pointer;
 }
 .btn-link {
@@ -764,7 +764,7 @@ watch(
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--error);
+  color: var(--tke-error-color, var(--error));
   cursor: pointer;
 }
 .vn-grid {
@@ -776,12 +776,17 @@ watch(
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: var(--border-radius);
-  background: #fff;
+  background: var(--body-bg);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 .vn-card--current {
-  border-color: var(--primary);
-  background: #f5faff;
+  border-color: var(--active);
+  background: var(--tertiary);
+
+  .k,
+  .btn-link {
+    color: var(--on-tertiary);
+  }
 }
 .vn-head {
   display: flex;
@@ -811,7 +816,7 @@ watch(
   color: var(--input-label);
 }
 .v {
-  color: #111827;
+  color: var(--body-text);
 }
 .edit-modal-backdrop {
   position: fixed;
@@ -820,7 +825,7 @@ watch(
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgb(17 24 39 / 45%);
+  background: var(--overlay-bg);
 }
 .edit-modal {
   display: flex;
@@ -830,7 +835,7 @@ watch(
   overflow: hidden;
   border-radius: 12px;
   background: var(--body-bg);
-  box-shadow: 0 12px 40px rgb(0 0 0 / 20%);
+  box-shadow: 0 12px 40px var(--shadow);
 }
 .edit-modal__header {
   display: flex;
@@ -848,7 +853,7 @@ watch(
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--text);
+  color: var(--body-text);
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
@@ -883,8 +888,8 @@ watch(
   padding: 10px 18px;
   border: 1px solid var(--border);
   border-radius: 4px;
-  background: #f5f7fa;
-  color: #3d4148;
+  background: var(--secondary);
+  color: var(--on-secondary);
   font-size: 14px;
   font-weight: 600;
   line-height: 1;
@@ -892,8 +897,8 @@ watch(
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 .super-node-add__btn:hover:not(:disabled) {
-  background: #eef2f6;
-  border-color: #c9d1db;
+  background: var(--secondary-hover);
+  border-color: var(--secondary-border);
 }
 .super-node-add__btn:disabled {
   opacity: 0.6;

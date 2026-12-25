@@ -4,8 +4,8 @@
     class="floating-help-panel"
   >
     <v-dropdown
-      theme="floating-help"
-      popoverBaseClass="v-popper--theme-floating-help"
+      theme="tke-floating-help"
+      popoverBaseClass="v-popper--theme-tke-floating-help"
       placement="top-start"
       :distance="12"
       :skidding="-120"
@@ -80,7 +80,7 @@ watchEffect(() => {
 });
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .floating-help-panel {
   position: fixed;
   right: 230px;
@@ -96,13 +96,13 @@ watchEffect(() => {
   padding: 0;
   border: none;
   font-size: 24px;
-  color: var(--error);
+  color: var(--tke-error-color, var(--error));
   cursor: pointer;
   background-color: transparent;
   transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 .floating-help-panel__trigger:hover {
-  box-shadow: 0 4px 14px rgb(0 0 0 / 16%);
+  box-shadow: 0 4px 14px var(--shadow);
   transform: translateY(-1px);
 }
 .floating-help-panel__content {
@@ -122,13 +122,13 @@ watchEffect(() => {
   padding: 0px 0px 10px 0px;
   border: none;
   background: transparent;
-  color: var(--muted, #6b7280);
+  color: var(--deemphasized);
   font-size: 24px;
   line-height: 1;
   cursor: pointer;
 }
 .floating-help-panel__close:hover {
-  color: var(--body-text, #1f2329);
+  color: var(--body-text);
 }
 .floating-help-panel__list {
   max-height: 360px;
@@ -137,7 +137,6 @@ watchEffect(() => {
   overflow-y: auto;
 }
 .floating-help-panel__item {
-  color: var(--body-text, #344054);
   font-size: 13px;
   line-height: 1.6;
   word-break: break-word;
@@ -148,27 +147,26 @@ watchEffect(() => {
 .error-card {
   margin: 0;
   padding: 12px 16px;
-  border-left: 4px solid #d94848;
+  border-left: 4px solid var(--error);
   border-radius: 8px;
-  background: #fff6f6;
+  background: var(--error-banner-bg);
+  color: var(--error-banner-text);
 }
 .error-card__title {
   margin-bottom: 8px;
-  color: var(--error);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
 }
 </style>
 <style>
-.v-popper--theme-floating-help .v-popper__inner {
+.v-popper--theme-tke-floating-help .v-popper__inner {
   padding: 0 !important;
   border: none !important;
-  background: transparent !important;
   box-shadow: none !important;
 }
 
-.v-popper--theme-floating-help .v-popper__arrow-container {
+.v-popper--theme-tke-floating-help .v-popper__arrow-container {
   display: none !important;
 }
 </style>

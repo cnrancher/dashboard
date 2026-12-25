@@ -592,13 +592,13 @@ function handleInstanceTypesChange(value) {
   margin: 0 0 10px;
   font-size: 16px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--body-text);
 }
 .desc-info {
   justify-content: center;
   align-items: center;
   display: flex;
-  background: linear-gradient(51deg, rgb(111 210 74 / 0.12), rgba(34, 239, 171, 0));
+  background: linear-gradient(51deg, var(--primary-banner-bg), transparent);
   border-radius: var(--border-radius);
   Icon {
     color: var(--on-tertiary, var(--link));

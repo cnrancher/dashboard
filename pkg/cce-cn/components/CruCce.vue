@@ -1600,7 +1600,7 @@ onMounted(async() => {
     </div>
     <div
       v-if="hasCredential"
-      class="mt-10"
+      class="cce-form mt-10"
       data-testid="crucce-form"
     >
       <div
@@ -2197,6 +2197,9 @@ onMounted(async() => {
   </CruResource>
 </template>
 <style lang="scss" scoped>
+  .theme-dark .cce-form {
+    --cce-error-color: var(--error-text);
+  }
   .cce-authenticating-textarea-multiline {
     height: 120px !important;
     overflow: auto !important;

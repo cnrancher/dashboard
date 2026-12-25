@@ -465,10 +465,10 @@ watch(
   margin: 0 0 10px;
   font-size: 16px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--body-text);
 }
 .error {
-  color: var(--error);
+  color: var(--tke-error-color, var(--error));
 }
 .instance-type {
   font-size: 14px;

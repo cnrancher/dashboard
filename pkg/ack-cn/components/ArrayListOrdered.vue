@@ -201,7 +201,7 @@ function moveDown(index) {
   gap: 5px;
 }
 .error {
-    color: var(--error);
+    color: var(--ack-error-color, var(--error));
   }
 .box {
     display: grid;

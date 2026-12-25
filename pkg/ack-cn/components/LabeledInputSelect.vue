@@ -247,9 +247,6 @@ onUnmounted(() => {
   color: var(--input-text);
 
   &.no-label.compact-input {
-    :deep() .vs__actions:after {
-      top: -2px;
-    }
     .labeled-container {
       padding: 5px 0 1px 10px;
     }
@@ -258,9 +255,6 @@ onUnmounted(() => {
   &.no-label:not(.compact-input) {
     height: $input-height;
     padding-top: 4px;
-    :deep() .vs__actions:after {
-      top: 0;
-    }
   }
 
   .icon-spinner {
@@ -277,7 +271,7 @@ onUnmounted(() => {
   }
 
   .required {
-    color: var(--error);
+    color: var(--ack-error-color, var(--error));
   }
 
   .select-input {
@@ -326,7 +320,8 @@ onUnmounted(() => {
     border: solid 1px var(--primary);
     border-top: 1px solid transparent;
     border-radius: 0px 0px 4px 4px;
-    background: white;
+    background: var(--dropdown-bg);
+    color: var(--dropdown-text);
     margin-top: 1px;
     max-height: 200px;
     overflow-y: auto;
@@ -350,6 +345,7 @@ onUnmounted(() => {
 
   .option:hover {
     background: var(--dropdown-hover-bg);
+    color: var(--dropdown-hover-text);
   }
 }
 </style>

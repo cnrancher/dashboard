@@ -340,7 +340,7 @@ const nativeMoreLink = computed(() => 'https://cloud.tencent.com/document/produc
     margin: 0;
     font-size: 16px;
     font-weight: 700;
-    color: #1f2937;
+    color: var(--body-text);
   }
   .type-header {
     margin-bottom: 10px;
@@ -365,11 +365,11 @@ const nativeMoreLink = computed(() => 'https://cloud.tencent.com/document/produc
     cursor: pointer;
     outline: none;
     &:hover {
-      border-color: var(--primary);
+      border-color: var(--active);
     }
     &.active {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(0,0,0,0.06);
+      border-color: var(--active);
+      box-shadow: 0 0 0 2px var(--active);
     }
   }
   .card-top {
@@ -380,7 +380,7 @@ const nativeMoreLink = computed(() => 'https://cloud.tencent.com/document/produc
   }
   .card-title {
     font-weight: 700;
-    color: #111827;
+    color: var(--body-text);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -391,8 +391,8 @@ const nativeMoreLink = computed(() => 'https://cloud.tencent.com/document/produc
     padding: 2px 8px;
     border-radius: 999px;
     font-size: 12px;
-    background: rgba(34, 239, 171, 0.16);
-    color: #065f46;
+    background: var(--active);
+    color: var(--on-active);
   }
   .more {
     color: var(--link);
@@ -408,7 +408,7 @@ const nativeMoreLink = computed(() => 'https://cloud.tencent.com/document/produc
   .card-list {
     margin: 10px 0 0 16px;
     padding: 0;
-    color: #374151;
+    color: var(--body-text);
     font-size: 13px;
     li {
       margin: 6px 0;

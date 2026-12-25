@@ -630,7 +630,7 @@ function toggleAllEniSubnets(checked) {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .cluster-basic-card {
   padding: 20px;
   border: 1px solid var(--border);
@@ -689,7 +689,7 @@ function toggleAllEniSubnets(checked) {
   min-height: 20px;
 }
 .cluster-cidr-field__icon {
-  color: var(--error);
+  color: var(--tke-error-color, var(--error));
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
@@ -698,7 +698,7 @@ function toggleAllEniSubnets(checked) {
   max-width: 260px;
   padding: 8px 10px;
   border-radius: 6px;
-  color: var(--error);
+  color: var(--popover-text);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -709,7 +709,7 @@ function toggleAllEniSubnets(checked) {
 }
 .eni-subnet-table__error {
   margin-top: 8px;
-  color: var(--error);
+  color: var(--tke-error-color, var(--error));
   font-size: 12px;
   line-height: 1.5;
 }

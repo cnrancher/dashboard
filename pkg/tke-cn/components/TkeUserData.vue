@@ -169,7 +169,7 @@ function onInput(value) {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .labeled-code-mirror {
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -199,7 +199,7 @@ function onInput(value) {
 }
 .required {
   margin-left: 4px;
-  color: var(--error);
+  color: var(--tke-error-color, var(--error));
 }
 .field-description {
   margin-bottom: 6px;
@@ -238,7 +238,7 @@ function onInput(value) {
   box-shadow: 0 0 0 1px var(--primary);
 }
 .editor-wrapper.has-error {
-  border-color: var(--error);
+  border-color: var(--tke-error-color, var(--error));
 }
 .editor-wrapper.is-disabled {
   opacity: 0.7;
@@ -260,7 +260,7 @@ function onInput(value) {
 .field-error {
   margin-top: 6px;
   font-size: 12px;
-  color: var(--error);
+  color: var(--tke-error-color, var(--error));
 }
 .expand-enter-active,
 .expand-leave-active {

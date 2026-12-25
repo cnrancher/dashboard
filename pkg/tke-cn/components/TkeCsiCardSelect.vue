@@ -149,7 +149,7 @@ function toggleSelect(value) {
   color: var(--body-text);
 }
 .required-mark {
-  color: var(--error);
+  color: var(--tke-error-color, var(--error));
 }
 .section-desc {
   margin-bottom: 14px;
@@ -173,18 +173,18 @@ function toggleSelect(value) {
   text-align: left;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
-  &:hover:not(.disabled) {
-    border-color: #12b12aff;
-    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.08);
+  &:hover:not(.disabled):not(.active) {
+    border-color: var(--active);
+    box-shadow: 0 6px 18px var(--shadow);
   }
   &.active {
-    border-color: var(--primary);
-    background: #eef4ff;
-    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+    border-color: var(--active);
+    background: var(--tertiary);
+    box-shadow: 0 8px 20px var(--primary-banner-bg);
 
     .csi-card__title,
     .csi-card__desc {
-      color: var(--primary);
+      color: var(--on-tertiary);
     }
   }
   &.disabled {
@@ -205,15 +205,15 @@ function toggleSelect(value) {
 .csi-card__checkbox {
   width: 18px;
   height: 18px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--input-border);
   border-radius: 4px;
   background: var(--body-bg);
   flex-shrink: 0;
   position: relative;
   &.active,
   &.locked {
-    border-color: var(--primary);
-    background: var(--primary);
+    border-color: var(--checkbox-ticked-bg);
+    background: var(--checkbox-ticked-bg);
     &::after {
       content: '';
       position: absolute;
@@ -221,7 +221,7 @@ function toggleSelect(value) {
       top: 2px;
       width: 5px;
       height: 9px;
-      border: solid #fff;
+      border: solid var(--checkbox-tick);
       border-width: 0 2px 2px 0;
       transform: rotate(45deg);
     }
@@ -241,8 +241,8 @@ function toggleSelect(value) {
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
-  color: var(--primary);
-  background: rgba(55, 115, 245, 0.12);
+  color: var(--on-active);
+  background: var(--active);
   vertical-align: middle;
 }
 .csi-card__desc {

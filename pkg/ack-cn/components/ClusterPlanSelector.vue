@@ -202,10 +202,10 @@ const expandedOption = computed(() => {
 });
 </script>
 
-<style scoped>
+<style lang='scss' scoped>
 .cluster-spec {
   padding: 16px;
-  background: #fff;
+  color: var(--body-text);
 }
 .header {
   margin-bottom: 12px;
@@ -214,11 +214,11 @@ const expandedOption = computed(() => {
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--body-text);
 }
 .desc {
   margin: 6px 0 0;
-  color: #6b7280;
+  color: var(--deemphasized);
   line-height: 1.6;
   font-size: 13px;
 }
@@ -231,34 +231,30 @@ const expandedOption = computed(() => {
 .card {
   text-align: left;
   padding: 0;
-  border: 1px solid #e6e8ee;
+  border: 1px solid var(--border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--body-bg);
   cursor: pointer;
   overflow: hidden;
   transition: box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
   display: flex;
 }
-.card:hover {
-  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.08);
-  border-color: #d5d9e3;
+.card:enabled:not(.selected):hover {
+  box-shadow: 0 6px 18px var(--shadow);
+  border-color: var(--input-border);
 }
 .card.selected {
-  border-color: var(--active-nav, var(--primary-hover-bg));;
-  box-shadow: 0 8px 22px rgba(47, 111, 237, 0.16);
+  border-color: var(--active);
+  box-shadow: 0 8px 22px var(--primary-banner-bg);
 }
 .card.disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
-.card.disabled:hover {
-  box-shadow: none;
-  border-color: #e6e8ee;
-}
 .cardTop {
   position: relative;
   padding: 16px 24px 12px;
-  background: linear-gradient(180deg, rgba(75, 254, 9, 0.07), rgba(47, 237, 174, 0));
+  background: linear-gradient(180deg, var(--primary-light-bg), transparent);
 }
 .cardTitleRow {
   display: flex;
@@ -268,15 +264,7 @@ const expandedOption = computed(() => {
 .cardTitle {
   font-size: 20px;
   font-weight: 800;
-  color: #111827;
-}
-.badge {
-  font-size: 12px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #f4e7cf;
-  color: #7a4b00;
-  border: 1px solid #f0d9ad;
+  color: var(--body-text);
 }
 .pillRow {
   margin-top: 8px;
@@ -286,8 +274,8 @@ const expandedOption = computed(() => {
   font-size: 12px;
   padding: 5px 10px;
   border-radius: 999px;
-  background: var(--active-nav, var(--primary-hover-bg));
-  color: #fff;
+  background: var(--active);
+  color: var(--on-active);
 }
 .check {
   position: absolute;
@@ -296,17 +284,17 @@ const expandedOption = computed(() => {
   width: 26px;
   height: 26px;
   border-radius: 999px;
-  border: 1px solid #d5d9e3;
+  border: 1px solid var(--input-border);
   display: grid;
   place-items: center;
-  background: #fff;
+  background: var(--body-bg);
 }
 .card.selected .check {
-  border-color: var(--active-nav, var(--primary-hover-bg));;
-  background: var(--active-nav, var(--primary-hover-bg));;
+  border-color: var(--active);
+  background: var(--active);
 }
 .checkInner {
-  color: #fff;
+  color: var(--on-active);
   font-weight: 900;
   line-height: 1;
 }
@@ -324,11 +312,11 @@ const expandedOption = computed(() => {
 .feature {
   display: flex;
   gap: 6px;
-  color: #374151;
+  color: var(--body-text);
   font-size: 13px;
 }
 .featureKey {
-  color: #6b7280;
+  color: var(--deemphasized);
 }
 .cardFooter {
   flex: 1;
@@ -336,7 +324,7 @@ const expandedOption = computed(() => {
   padding: 10px 16px 14px;
 }
 .link {
-  color: var(--active-nav, var(--primary-hover-bg));
+  color: var(--active);
   font-weight: 600;
   font-size: 13px;
   display: inline-flex;
@@ -355,7 +343,7 @@ const expandedOption = computed(() => {
   margin-top: 12px;
 }
 .details {
-  border: 1px solid #e6e8ee;
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 12px;
 }
@@ -368,17 +356,18 @@ const expandedOption = computed(() => {
 }
 .detailsTitle {
   font-weight: 800;
-  color: #111827;
+  color: var(--body-text);
 }
 .closeBtn {
-  border: 1px solid #d5d9e3;
-  background: #fff;
+  border: 1px solid var(--input-border);
+  background: var(--body-bg);
   border-radius: 10px;
+  color: var(--body-text);
   padding: 0px 10px;
   cursor: pointer;
 }
 .closeBtn:hover {
-  border-color: #bfc6d6;
+  border-color: var(--active);
 }
 .detailsTable {
   width: 100%;
@@ -389,16 +378,16 @@ const expandedOption = computed(() => {
   text-align: left;
   padding: 10px 8px;
   font-size: 13px;
-  border-top: 1px solid #eef0f5;
+  border-top: 1px solid var(--border);
 }
 .detailsTable th {
   width: 140px;
-  color: #6b7280;
+  color: var(--deemphasized);
   font-weight: 600;
 }
 .error {
   margin-top: 10px;
-  color: #b42318;
+  color: var(--ack-error-color, var(--error));
   font-size: 12px;
 }
 </style>

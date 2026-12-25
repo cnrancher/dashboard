@@ -1344,7 +1344,7 @@ watch(() => normanCluster.value.name, (name) => {
     />
     <div
       v-if="hasCredential"
-      class="mt-10"
+      class="ack-form mt-10"
       data-testid="cruaks-form"
     >
       <div
@@ -1866,6 +1866,9 @@ watch(() => normanCluster.value.name, (name) => {
 </template>
 
 <style lang='scss' scoped>
+ .theme-dark .ack-form {
+    --ack-error-color: var(--error-text);
+ }
  .card-container {
     &.highlight-border {
       border-left: 5px solid var(--primary);
@@ -1887,7 +1890,7 @@ watch(() => normanCluster.value.name, (name) => {
     margin: 0;
     font-size: 16px;
     font-weight: 700;
-    color: #1f2937;
+    color: var(--body-text);
     margin-bottom: 10px;
   }
   .desc-info {
@@ -1903,7 +1906,7 @@ watch(() => normanCluster.value.name, (name) => {
     justify-content: center;
     align-items: center;
     display: flex;
-    background: linear-gradient(51deg, rgb(111 210 74 / 0.12), rgba(34, 239, 171, 0));
+    background: linear-gradient(51deg, var(--primary-banner-bg), transparent);
     border-radius: var(--border-radius);
   }
   .cluster-cidr-field {
@@ -1918,14 +1921,14 @@ watch(() => normanCluster.value.name, (name) => {
     justify-content: center;
     height: 60px;
     border-radius: var(--border-radius);
-    background: rgba(255, 255, 255, 0.55);
+    background: var(--subtle-overlay-bg);
     cursor: wait;
   }
   .cluster-cidr-field--loading {
     pointer-events: auto;
   }
   .cluster-cidr-field__icon {
-    color: var(--error);
+    color: var(--ack-error-color, var(--error));
     font-size: 16px;
     line-height: 1;
     cursor: pointer;

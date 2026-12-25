@@ -818,7 +818,7 @@ watch(() => props.systemDiskType, (systemDiskType) => {
   margin: 0 0 10px;
   font-size: 16px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--body-text);
 }
 .section-title {
   display:flex;
