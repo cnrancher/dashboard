@@ -322,7 +322,7 @@ getLocalInstanceTypes();
 
 <style lang="scss" scoped>
 .error{
-  color: var(--error);
+  color: var(--ack-error-color, var(--error));
 }
 .checkbox-outer-container {
   padding-top: 7px !important;

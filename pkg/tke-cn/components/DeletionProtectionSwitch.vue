@@ -53,7 +53,7 @@ function toggleChange() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .switch-for-nodepool {
   position: relative;
   display: inline-flex;
@@ -61,7 +61,7 @@ function toggleChange() {
   width: 6.4em;
   height: 2em;
   border-radius: 2.5em;
-  background: var(--disabled-bg, #c9cdd4);
+  background: var(--toggle-off-bg);
   font-size: 13px;
   cursor: pointer;
   user-select: none;
@@ -70,10 +70,7 @@ function toggleChange() {
   flex-shrink: 0;
 }
 .switch-for-nodepool--checked {
-  background: var(--primary);
-}
-.switch-for-nodepool--unchecked {
-  background: var(--disabled-bg, #c9cdd4);
+  background: var(--active);
 }
 .switch-for-nodepool--disabled {
   cursor: not-allowed;
@@ -89,11 +86,12 @@ function toggleChange() {
   width: 20px;
   height: 20px;
   border-radius: 20px;
-  background: #fff;
-  box-shadow: 0 0.1em 0.3em rgb(0 0 0 / 30%);
+  background: var(--toggle-off-color);
+  box-shadow: 0 0.1em 0.3em var(--shadow);
   transition: transform 300ms ease;
 }
 .switch-for-nodepool--checked .switch-for-nodepool__thumb {
+  background: var(--on-active);
   transform: translate3d(calc(6.4em - 26px), 0, 0);
 }
 .switch-for-nodepool__text {
@@ -107,7 +105,7 @@ function toggleChange() {
 }
 .switch-for-nodepool__text--enabled {
   left: 14px;
-  color: #fff;
+  color: var(--on-active);
   opacity: 0;
 }
 .switch-for-nodepool__text--disabled {
@@ -120,9 +118,6 @@ function toggleChange() {
 }
 .switch-for-nodepool--checked .switch-for-nodepool__text--disabled {
   opacity: 0;
-}
-.switch-for-nodepool--disabled.switch-for-nodepool--checked .switch-for-nodepool__text--enabled {
-  color: rgb(255 255 255 / 90%);
 }
 .switch-for-nodepool--disabled.switch-for-nodepool--unchecked .switch-for-nodepool__text--disabled {
   color: var(--input-label);

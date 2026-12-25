@@ -40,7 +40,7 @@
           <v-dropdown
             v-for="item in selectedItems"
             :key="item.value"
-            theme="selected-item-tooltip-cn"
+            theme="tooltip"
             placement="top"
             :triggers="['hover', 'focus']"
             :delay="{ show: 150, hide: 0 }"
@@ -309,9 +309,6 @@ onUnmounted(() => {
   border: solid var(--border-width) var(--input-border);
   color: var(--input-text);
   &.no-label.compact-input {
-    :deep() .vs__actions:after {
-      top: -2px;
-    }
     .labeled-container {
       padding: 5px 0 1px 10px;
     }
@@ -319,9 +316,6 @@ onUnmounted(() => {
   &.no-label:not(.compact-input) {
     height: $input-height;
     padding-top: 4px;
-    :deep() .vs__actions:after {
-      top: 0;
-    }
   }
   .select-main {
     position: relative;
@@ -329,7 +323,7 @@ onUnmounted(() => {
   .loading-mask {
     position: absolute;
     inset: 0;
-    background: rgba(255, 255, 255, 0.45);
+    background: var(--subtle-overlay-bg);
     z-index: 2;
     display: flex;
     align-items: center;
@@ -350,7 +344,7 @@ onUnmounted(() => {
     }
   }
   .required {
-    color: var(--error);
+    color: var(--ack-error-color, var(--error));
   }
   .multiple-input {
     display: flex;
@@ -386,6 +380,7 @@ onUnmounted(() => {
   }
   .selected-item {
     background: var(--dropdown-hover-bg);
+    color: var(--dropdown-hover-text);
     padding: 2px 4px;
     border-radius: 2px;
     display: flex;
@@ -421,7 +416,8 @@ onUnmounted(() => {
     border: solid 1px var(--primary);
     border-top: 1px solid transparent;
     border-radius: 0px 0px 4px 4px;
-    background: white;
+    background: var(--dropdown-bg);
+    color: var(--dropdown-text);
     margin-top: 1px;
     max-height: 200px;
     overflow-y: auto;
@@ -438,40 +434,16 @@ onUnmounted(() => {
     align-items: center;
     gap: 4px;
     padding: 3px 5px;
+
+    &.selected {
+      background-color: var(--dropdown-active-bg);
+      color: var(--dropdown-active-text);
+    }
+
+    &:hover {
+      background: var(--dropdown-hover-bg);
+      color: var(--dropdown-hover-text);
+    }
   }
-  .option:hover {
-    background: var(--dropdown-hover-bg) !important;
-    color: var(--input-text);
-  }
-  .selected {
-    background: var(--dropdown-active-bg) !important;
-    color: #fff;
-  }
-}
-:deep(.v-popper--theme-selected-item-tooltip-cn .v-popper__inner) {
-  position: relative;
-  background: var(--body-bg);
-  color: var(--body-text);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 8px 10px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-  overflow: visible;
-}
-:deep(.v-popper--theme-selected-item-tooltip-cn .v-popper__arrow-container) {
-  content: '';
-  display: block;
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  width: 10px;
-  height: 10px;
-  background: var(--body-bg);
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  transform: translateX(-50%) rotate(45deg);
-  box-sizing: border-box;
-  pointer-events: none;
-  z-index: 1;
 }
 </style>
