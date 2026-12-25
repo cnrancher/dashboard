@@ -8717,9 +8717,10 @@ model:
       saml: SAML
       oauth: OAuth
       oidc: OIDC
-      cognito: Amazon Cognito
-      genericoidc: OIDC provider
       keycloakoidc: Keycloak
+      genericoidc: OIDC provider
+      cognito: Amazon Cognito
+      cas: CAS
     name:
       keycloak: Keycloak (SAML)
       keycloakoidc: Keycloak (OIDC)
