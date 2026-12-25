@@ -8,6 +8,7 @@
       :headers="headers"
       :rows="filteredRows"
       :loading="loading"
+      :table-views="false"
       :groupable="true"
       group-tooltip="mcs.table.groupBy.name"
       :table-actions="false"
