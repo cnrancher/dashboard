@@ -519,7 +519,7 @@ export default {
     align-items: center;
   }
   .acc-label {
-    color: #4a4b52;
+    color: var(--deemphasized);
     padding-bottom: 5px;
     font-size: .85em;
     margin-top: 10px;

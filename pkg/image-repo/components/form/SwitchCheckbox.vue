@@ -39,15 +39,16 @@ export default {
   font-size: 13px;
   height: 2em;
   width: 5.8em;
-  background: var(--primary);
+  background: var(--active);
+  color: var(--on-active);
   border-radius: 2.5em;
   position: relative;
   div {
     height: 20px;
     width: 20px;
     border-radius: 20px;
-    background: #FFF;
-    box-shadow: 0 0.1em 0.3em rgba(0,0,0,0.3);
+    background: currentColor;
+    box-shadow: 0 0.1em 0.3em var(--shadow);
     -webkit-transition: all 300ms;
     -moz-transition: all 300ms;
     transition: all 300ms;
@@ -63,7 +64,6 @@ export default {
     line-height: 2.2em;
     left: 40px;
     display: inline-block;
-    color: #fff;
     top: 0px;
     font-size: 12px;
   }
@@ -71,7 +71,6 @@ export default {
     position: absolute;
     line-height: 2.2em;
     left: 10px;
-    color: #fff;
     top: 0px;
     display: none;
     font-size: 12px;
@@ -83,7 +82,6 @@ export default {
     display: none;
   }
   input:checked + div {
-    background: #FFF;
     -webkit-transform: translate3d(230%, 0, 0);
     -moz-transform: translate3d(230%, 0, 0);
     transform: translate3d(230%, 0, 0);

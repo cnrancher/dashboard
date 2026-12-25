@@ -135,7 +135,7 @@ $icon-size: 24px;
 
     .error & {
       background: var(--error);
-      color: var(--primary-text);
+      color: var(--on-error-banner);
     }
   }
 
@@ -156,7 +156,7 @@ $icon-size: 24px;
       overflow: auto;
     }
     .primary & {
-      background: var(--primary);
+      background: var(--primary-banner-bg);
       border-color: var(--primary);
     }
 
@@ -183,7 +183,7 @@ $icon-size: 24px;
     .error & {
       background: var(--error-banner-bg);
       border-color: var(--error);
-      color: var(--error);
+      color: var(--error-banner-text);
     }
 
     &.stacked {

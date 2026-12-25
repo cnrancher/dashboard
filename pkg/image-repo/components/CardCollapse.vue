@@ -110,11 +110,11 @@ export default {
   cursor: pointer;
   font-size: 15px;
   font-weight: 500;
-  border: solid 1px var(--drag-over-inner-bg);
+  border: solid 1px var(--border);
   padding: 5px;
-  background: #eeeff3;
+  background: var(--sortable-table-header-bg);
   display: flex;
-  color: #454545;
+  color: var(--body-text);
 }
 .expand-icon {
   width: 30px;
@@ -123,7 +123,7 @@ export default {
   line-height: 40px;
   vertical-align: middle;
   background: 0 0;
-  color: #268bcf;
+  color: var(--link);
 }
 .title {
   width: 100%;
@@ -136,7 +136,7 @@ export default {
 .title > .label {
   font-size: .8em;
   margin: 0;
-  color: #6c6c76;
+  color: var(--deemphasized);
   display: block;
 }
 .action {
@@ -145,16 +145,15 @@ export default {
   display: table-cell;
   line-height: 40px;
   margin-right: 10px;
-  color: #268bcf;
+  color: var(--link);
   cursor: pointer;
 }
 .content {
-  background: var(--nav-active);
   position: relative;
   padding: 20px;
-  border: solid 1px #dcdee7;
+  border: solid 1px var(--border);
   border-top: 0;
-  background-color: #fff;
+  background-color: var(--body-bg);
 }
 .eased {
   transition: all .5s ease;

@@ -68,7 +68,7 @@
               class="sortable-table"
             >
               <thead>
-                <tr style="border-bottom: 1px solid #fff">
+                <tr style="border-bottom: 1px solid var(--border)">
                   <td>
                     {{ t('harborConfig.table.tags') }}
                   </td>
@@ -160,6 +160,7 @@
   </div>
 </template>
 <script>
+import { labelTextColor } from '@pkg/image-repo/utils/labelColor';
 import apiRequest from '@pkg/image-repo/mixins/apiRequest.js';
 import HarborTable from '@pkg/image-repo/components/table/HarborTable.vue';
 import util from '@pkg/image-repo/mixins/util.js';
@@ -533,7 +534,7 @@ export default {
     formatLabels(labels) {
       return labels ? labels.map((label) => {
         const color = label.color || '#FFFFFF';
-        const font = this.labelColors.find((c) => c.color === color);
+        const textColor = labelTextColor(color, this.labelColors);
 
         return {
           cssStyle: {
@@ -542,17 +543,17 @@ export default {
             fontSize:        '12px',
             display:         'inline-block',
             padding:         '0 6px',
-            border:          '1px solid rgb(161, 161, 161)',
+            border:          '1px solid var(--input-border)',
             borderRadius:    '2px',
             backgroundColor: color,
-            color:           font && font.textColor,
+            color:           textColor,
             marginRight:     '2px',
           },
           iconCssStyle: {
             marginRight: '10px',
             position:    'relative',
             top:         '3360px',
-            filter:      `drop-shadow(${ font && font.textColor } 0px -3358px)`
+            filter:      `drop-shadow(${ textColor } 0px -3358px)`
           },
           name:       label.name,
           classNames: label.scope === 'g' ? 'icon icon-user' : 'icon icon-tag',
@@ -726,7 +727,7 @@ export default {
     display: block;
     box-sizing: border-box;
     border-width: 1.25px;
-    border-color: #cdd0dd;
+    border-color: var(--border);
     border-radius: 0;
     border-style: solid;
     padding: 5px 10px;

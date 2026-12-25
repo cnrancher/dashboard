@@ -217,8 +217,8 @@ export default {
     .left {
       width: 100%;
       .repositories {
-        background-color: #F3F5F5;
-        border: 1px solid #DDE6EF;
+        background-color: var(--sortable-table-header-bg);
+        border: 1px solid var(--border);
         margin-top : 10px;
         padding: 10px 5px 10px 40px;
         display: flex;
@@ -230,7 +230,7 @@ export default {
           padding: 20px 5px;
         }
         .content {
-          border: 1px solid #D6DBE7;
+          border: 1px solid var(--border);
           padding: 10px 15px;
           div {
             margin: 15px 0px;
@@ -246,7 +246,7 @@ export default {
         margin-top: 10px;
         min-width: 260px;
         & li {
-          border: 1px solid #D6DBE7;
+          border: 1px solid var(--border);
           height: 45px;
           display: flex;
           align-items: center;

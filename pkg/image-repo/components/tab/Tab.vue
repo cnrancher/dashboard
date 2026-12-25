@@ -65,13 +65,13 @@ export default {
       padding: 15px;
       cursor: pointer;
       &:hover {
-        background-color: #f0f0f0;
+        background-color: var(--sortable-table-hover-bg);
       }
     }
     .active-tab {
-      border-bottom: solid 2px var(--primary);
+      border-bottom: solid 2px var(--active);
       & > SPAN {
-        color: var(--primary);
+        color: var(--active);
         text-decoration: none;
       }
     }

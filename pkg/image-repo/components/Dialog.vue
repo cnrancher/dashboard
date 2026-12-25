@@ -75,24 +75,26 @@ export default {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--overlay-bg);
   display: flex;
   justify-content: center;
   align-items: flex-start;
   z-index: 20;
 
   .dialog-content {
-    background: #fff;
+    background: var(--modal-bg);
+    color: var(--body-text);
+    border: 1px solid var(--modal-border);
     padding: 20px;
     border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 10px var(--shadow);
     max-width: 600px;
     width: 100%;
     .dialog-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #ccc;
+      border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
       margin-bottom: 10px;
       H2 {

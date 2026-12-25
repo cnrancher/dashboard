@@ -42,6 +42,7 @@
   </div>
 </template>
 <script>
+import { labelTextColor } from '@pkg/image-repo/utils/labelColor';
 
 export default {
   props: {
@@ -63,18 +64,16 @@ export default {
   },
   computed: {
     style() {
-      const color = this.labelColors.find((c) => c.color === this.color)?.textColor;
-
       return {
         backgroundColor: this.color,
-        color
+        color:           labelTextColor(this.color, this.labelColors)
       };
     }
   },
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
   .label {
     overflow: hidden;
     display: inline-flex;
@@ -83,6 +82,6 @@ export default {
     font-size:12px;
     padding:2px 10px;
     border-radius: 20px;
-    border: 1px solid rgb(161, 161, 161);;
+    border: 1px solid var(--input-border);
   }
 </style>
