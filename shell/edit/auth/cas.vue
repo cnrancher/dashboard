@@ -1,39 +1,81 @@
 <script>
 import Loading from '@shell/components/Loading';
+import { useStore } from 'vuex';
+import { useForm } from 'vee-validate';
+import { toTypedSchema } from '@vee-validate/zod';
+import * as z from 'zod';
+import { zodValidators } from '@shell/utils/validators/zod-helpers';
+import { useI18n } from '@shell/composables/useI18n';
 import CreateEditView from '@shell/mixins/create-edit-view';
 import AuthConfig, { SLO_OPTION_VALUES } from '@shell/mixins/auth-config';
 import CruResource from '@shell/components/CruResource';
 import { LabeledInput } from '@components/Form/LabeledInput';
 import { Checkbox } from '@components/Form/Checkbox';
-import Banner from '@components/Banner/Banner.vue';
 import AllowedPrincipals from '@shell/components/auth/AllowedPrincipals';
 import AuthBanner from '@shell/components/auth/AuthBanner';
 import UnitInput from '@shell/components/form/UnitInput';
 import { NORMAN } from '@shell/config/types';
 import { AFTER_SAVE_HOOKS, BEFORE_SAVE_HOOKS } from '@shell/mixins/child-hook';
 import { exceptionToErrorsArray } from '@shell/utils/error';
+import { isRancherPrime } from '@shell/config/version';
 import difference from 'lodash/difference';
 import { addObject } from '@shell/utils/array';
 import FileSelector from '@shell/components/form/FileSelector';
 import RadioGroup from '@components/Form/Radio/RadioGroup.vue';
 import { RcSeparator } from '@components/RcSeparator';
-
+import { computed, ref, provide } from 'vue';
+import AuthConfigIdentity from '@shell/components/auth/AuthConfigIdentity.vue';
+import AuthProviderWarningBanners from '@shell/edit/auth/AuthProviderWarningBanners';
 export default {
   components: {
     Loading,
     CruResource,
     LabeledInput,
-    Banner,
     AllowedPrincipals,
     Checkbox,
     AuthBanner,
     UnitInput,
     FileSelector,
     RadioGroup,
-    RcSeparator
+    RcSeparator,
+    AuthConfigIdentity,
+    AuthProviderWarningBanners
   },
-
+  emits:  ['validationChanged'],
   mixins: [CreateEditView, AuthConfig],
+  setup() {
+    const store = useStore();
+    const { t } = useI18n(store);
+    const { field } = zodValidators(t);
+    const validationSchema = computed(() => toTypedSchema(
+      z.object({
+        hostname:          field('authConfig.cas.hostUrl.label').required(),
+        connectionTimeout: field('authConfig.cas.connectionTimeout.label').required(),
+        service:           field('authConfig.cas.callbackURL.label').required(),
+        loginEndpoint:     field('authConfig.cas.loginEndpoint.label').required(),
+        logoutEndpoint:    field('authConfig.cas.logoutEndpoint.label').required(),
+        serviceValidate:   field('authConfig.cas.serviceValidate.label').required(),
+
+      })
+    ));
+    const showAllErrors = ref(false);
+
+    provide('vee-show-all-errors', showAllErrors);
+    const { errors, validate } = useForm({ validationSchema });
+    const isFormValid = computed(() => {
+      return Object.keys(errors.value).length === 0;
+    });
+
+    const validateAllFields = async() => {
+      await validate();
+      showAllErrors.value = true;
+    };
+
+    return {
+      isFormValid,
+      validateAllFields,
+    };
+  },
   data() {
     return { showLdap: false };
   },
@@ -70,8 +112,18 @@ export default {
 
       return sloOptionSelected?.label || '';
     },
+    validationPassed() {
+      if ( this.model?.enabled && !this.editConfig ) {
+        return true;
+      }
+
+      return this.isFormValid;
+    },
   },
   watch: {
+    validationPassed(newValue) {
+      this.$emit('validationChanged', !!newValue);
+    },
     skipTls(v) {
       if (v && this.model?.certificate) {
         this.model.certificate = '';
@@ -108,15 +160,46 @@ export default {
 
       this.errors = [];
       const wasEnabled = this.model.enabled;
+      const description = this.configDescription;
+
+      let canEnable;
+
+      try {
+        canEnable = wasEnabled || await this.canEnable();
+      } catch (err) {
+        this.errors = exceptionToErrorsArray(err);
+        btnCb(false);
+
+        return;
+      }
+
+      if (!canEnable) {
+        this.errors = [this.t(isRancherPrime() ? 'authConfig.enableLimitReachedPrime' : 'authConfig.enableLimitReached')];
+        btnCb(false);
+
+        return;
+      }
 
       if (!wasEnabled) {
         this.isEnabling = true;
       }
-      let obj = this.toSave;
+      try {
+        if (this.isCreate) {
+          await this.createAuthConfig();
+        }
+      } catch (err) {
+        this.errors = exceptionToErrorsArray(err);
+        btnCb(false);
+        this.isEnabling = false;
 
-      if (!obj) {
-        obj = this.model;
+        return;
       }
+
+      const obj = {
+        ...(this.toSave || this.model),
+        configName: this.configName,
+      };
+
       try {
         if (this.editConfig || !wasEnabled) {
           const ticket = await this.$store.dispatch('auth/test', { provider: this.model.id, body: this.model });
@@ -148,7 +231,7 @@ export default {
           });
 
           this.model = await this.$store.dispatch(`rancher/clone`, { resource: newModel });
-
+          this.configDescription = description;
           // Reload principals to get the new ones from the provider (including 'me')
           this.principals = await this.$store.dispatch('rancher/findAll', {
             type: NORMAN.PRINCIPAL,
@@ -166,6 +249,9 @@ export default {
           } else {
             console.warn(`Unable to find principal marked as 'me'`); // eslint-disable-line no-console
           }
+          if (!wasEnabled) {
+            this.model.accessMode = 'required';
+          }
         }
         await this.model.save();
         await this.reloadModel();
@@ -174,6 +260,15 @@ export default {
         await this.applyHooks(AFTER_SAVE_HOOKS);
 
         btnCb(true);
+        if (this.isCreate || this.openedOnConfig) {
+          // Replaced rather than pushed, so going back does not return to the
+          // page that creates providers - a reload of which would start over -
+          // or to the edit form of a config that has just been saved.
+          this.$router.replace({
+            name:   'c-cluster-auth-config',
+            params: { cluster: this.$route.params.cluster },
+          });
+        }
       } catch (err) {
         this.errors = exceptionToErrorsArray(err);
         btnCb(false);
@@ -194,8 +289,8 @@ export default {
       :mode="mode"
       :resource="model"
       :subtypes="[]"
-      :validation-passed="true"
-      :finish-button-mode="model.enabled ? 'edit' : 'enable'"
+      :validation-passed="validationPassed"
+      :finish-button-mode="model?.enabled ? 'edit' : 'enable'"
       :can-yaml="false"
       :errors="errors"
       :show-cancel="showCancel"
@@ -203,17 +298,25 @@ export default {
       @finish="save"
       @cancel="cancel"
     >
+      <AuthConfigIdentity
+        v-model:name="configName"
+        v-model:description="configDescription"
+        :name-fixed="configNameFixed"
+        :name-error="configNameError"
+      />
       <template v-if="model.enabled && !isEnabling && !editConfig">
         <AuthBanner
           :t-args="tArgs"
+          :name="authConfigDisplayName"
           :disable="disable"
           :edit="goToEdit"
+          :provider-id="model.id"
         >
           <template #rows>
             <tr><td>{{ t(`authConfig.cas.hostUrl.label`) }}: </td><td>{{ model.hostname }}</td></tr>
             <tr><td>{{ t(`authConfig.cas.port.label`) }}: </td><td>{{ model.port }}</td></tr>
             <tr><td>{{ t(`authConfig.cas.connectionTimeout.label`) }}: </td><td>{{ model.connectionTimeout }}</td></tr>
-            <tr><td>{{ t(`authConfig.cas.callbackURL.label'`) }}: </td><td>{{ model.service }}</td></tr>
+            <tr><td>{{ t(`authConfig.cas.callbackURL.label`) }}: </td><td>{{ model.service }}</td></tr>
             <tr><td>{{ t(`authConfig.cas.loginEndpoint.label`) }}: </td><td>{{ model.loginEndpoint }}</td></tr>
             <tr><td>{{ t(`authConfig.cas.logoutEndpoint.label`) }}: </td><td>{{ model.logoutEndpoint }}</td></tr>
             <tr><td>{{ t(`authConfig.cas.serviceValidate.label`) }}: </td><td>{{ model.serviceValidate }}</td></tr>
@@ -235,22 +338,16 @@ export default {
       </template>
 
       <template v-else>
-        <Banner
+        <AuthProviderWarningBanners
           v-if="!model.enabled"
-          color="warning"
-        >
-          <p v-clean-html="t('authConfig.stateBanner.disabled', tArgs)" />
-        </Banner>
-        <div v-if="!model.enabled">
-          <Banner color="warning">
-            <p v-clean-html="t('authConfig.associatedWarning', tArgs, true)" />
-          </Banner>
-        </div>
+          :t-args="tArgs"
+        />
         <h3>{{ t(`authConfig.cas.${NAME}`) }}</h3>
         <div class="row mb-20">
           <div class="col span-6">
             <LabeledInput
               v-model:value="model.hostname"
+              name="hostname"
               :label="t('authConfig.cas.hostUrl.label')"
               :placeholder="t('authConfig.cas.hostUrl.placeholder')"
               :mode="mode"
@@ -259,6 +356,7 @@ export default {
           </div>
           <div class="col span-6">
             <LabeledInput
+              name="port"
               :value="model.port"
               type="number"
               :min="0"
@@ -273,6 +371,7 @@ export default {
           <div class="col span-6">
             <UnitInput
               v-model:value="model.connectionTimeout"
+              name="connectionTimeout"
               required
               :mode="mode"
               :label="t('authConfig.cas.connectionTimeout.label')"
@@ -282,6 +381,7 @@ export default {
           <div class="col span-6">
             <LabeledInput
               v-model:value="model.service"
+              name="service"
               :label="t('authConfig.cas.callbackURL.label')"
               :placeholder="t('authConfig.cas.callbackURL.placeholder')"
               :mode="mode"
@@ -294,6 +394,7 @@ export default {
           <div class="col span-6">
             <LabeledInput
               v-model:value="model.loginEndpoint"
+              name="loginEndpoint"
               :label="t(`authConfig.cas.loginEndpoint.label`)"
               :placeholder="t('authConfig.cas.loginEndpoint.placeholder')"
               :mode="mode"
@@ -303,6 +404,7 @@ export default {
           <div class="col span-6">
             <LabeledInput
               v-model:value="model.logoutEndpoint"
+              name="logoutEndpoint"
               :label="t(`authConfig.cas.logoutEndpoint.label`)"
               :placeholder="t('authConfig.cas.logoutEndpoint.placeholder')"
               :mode="mode"
@@ -314,6 +416,7 @@ export default {
           <div class="col span-6">
             <LabeledInput
               v-model:value="model.serviceValidate"
+              name="serviceValidate"
               :label="t(`authConfig.cas.serviceValidate.label`)"
               :placeholder="t('authConfig.cas.serviceValidate.placeholder')"
               :mode="mode"
@@ -325,6 +428,7 @@ export default {
               <div>
                 <Checkbox
                   v-model:value="model.tls"
+                  name="tls"
                   :mode="mode"
                   class="full-height"
                   :label="`${t('authConfig.cas.enableTLS')}(https://)`"
@@ -334,6 +438,7 @@ export default {
                 <div>
                   <Checkbox
                     v-model:value="model.skipTLS"
+                    name="skipTLS"
                     :mode="mode"
                     class="full-height"
                     :label="t('authConfig.cas.skipTls.label')"
@@ -342,12 +447,14 @@ export default {
                 <div v-if="!model.skipTLS">
                   <LabeledInput
                     v-model:value="model.certificate"
+                    name="certificate"
                     :label="t(`authConfig.oidc.cert.label`)"
                     :placeholder="t(`authConfig.oidc.cert.placeholder`)"
                     :mode="mode"
                     type="multiline"
                   />
                   <FileSelector
+                    name="certificate"
                     class="role-tertiary add mt-5"
                     :label="t('generic.readFromFile')"
                     :mode="mode"
