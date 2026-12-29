@@ -4,7 +4,7 @@ import { CATALOG } from '@shell/config/types';
 import ResourceTable from '@shell/components/ResourceTable';
 import { Banner } from '@components/Banner';
 import ResourceFetch from '@shell/mixins/resource-fetch';
-import { MACVLAN_PRODUCT_NAME, MACVLAN_CHARTS } from '../config/macvlan-types';
+import { MACVLAN_INSTALL_ROUTE, MACVLAN_CHARTS } from '../config/macvlan-types';
 
 export default {
   name:         'ListMacvlan',
@@ -28,7 +28,7 @@ export default {
         id:   `${ MACVLAN_CHARTS.NAMESPACE }/${ MACVLAN_CHARTS.APP_NAME }`,
       });
     } catch (e) {
-      this.$router.push({ name: `${ MACVLAN_PRODUCT_NAME }-c-cluster-resource-install`, params: { product: 'explorer', version: 'v1' } });
+      this.$router.push({ name: MACVLAN_INSTALL_ROUTE, params: { product: 'explorer' } });
       this.existing = null;
     }
 

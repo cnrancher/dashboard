@@ -17,3 +17,6 @@ export const MACVLAN_CHARTS_V2 = {
 
 export const MACVLAN_PRODUCT_NAME_V2 = 'flatnetwork.pandaria.io.flatnetworksubnet';
 export const MACVLAN_IP_PRODUCT_NAME_V2 = 'flatnetwork.pandaria.io.flatnetworkip';
+
+export const MACVLAN_INSTALL_ROUTE = `${ MACVLAN_PRODUCT_NAME }-c-cluster-resource-install`;
+export const FLATNETWORK_INSTALL_ROUTE = `${ MACVLAN_PRODUCT_NAME_V2 }-c-cluster-resource-install`;

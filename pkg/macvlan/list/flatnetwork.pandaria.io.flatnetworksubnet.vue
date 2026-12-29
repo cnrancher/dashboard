@@ -3,7 +3,7 @@ import { mapGetters } from 'vuex';
 import { CATALOG } from '@shell/config/types';
 import ResourceTable from '@shell/components/ResourceTable';
 import ResourceFetch from '@shell/mixins/resource-fetch';
-import { MACVLAN_PRODUCT_NAME, MACVLAN_CHARTS_V2 } from '../config/macvlan-types';
+import { FLATNETWORK_INSTALL_ROUTE, MACVLAN_CHARTS_V2 } from '../config/macvlan-types';
 
 export default {
   name:         'ListFlatNetWork',
@@ -27,7 +27,7 @@ export default {
         id:   `${ MACVLAN_CHARTS_V2.NAMESPACE }/${ MACVLAN_CHARTS_V2.APP_NAME }`,
       });
     } catch (e) {
-      this.$router.push({ name: `${ MACVLAN_PRODUCT_NAME }-c-cluster-resource-install`, params: { product: 'explorer', version: 'v2' } });
+      this.$router.push({ name: FLATNETWORK_INSTALL_ROUTE, params: { product: 'explorer' } });
       this.existing = null;
     }
 

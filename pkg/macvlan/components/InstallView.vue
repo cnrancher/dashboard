@@ -5,9 +5,14 @@ import Loading from '@shell/components/Loading';
 import { MACVLAN_CHARTS, MACVLAN_CHARTS_V2 } from '../config/macvlan-types';
 
 export default {
-  props: {},
-
   components: { Loading },
+
+  props: {
+    version: {
+      type:     String,
+      required: true
+    }
+  },
 
   async fetch() {
     this.reloadReady = false;
@@ -16,14 +21,7 @@ export default {
   },
 
   data() {
-    return {
-      reloadReady: false,
-      version:     'v1'
-    };
-  },
-
-  mounted() {
-    this.version = this.$route.params.version;
+    return { reloadReady: false };
   },
 
   computed: {
