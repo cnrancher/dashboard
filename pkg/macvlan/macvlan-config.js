@@ -1,4 +1,4 @@
-import { MACVLAN_PRODUCT_NAME, MACVLAN_PRODUCT_NAME_V2 } from './config/macvlan-types';
+import { MACVLAN_PRODUCT_NAME, MACVLAN_PRODUCT_NAME_V2, MACVLAN_INSTALL_ROUTE, FLATNETWORK_INSTALL_ROUTE } from './config/macvlan-types';
 
 export function init($plugin, store) {
   const { virtualType, basicType, configureType } = $plugin.DSL(store, 'explorer');
@@ -13,8 +13,8 @@ export function init($plugin, store) {
     namespaced: false,
     icon:       'folder',
     route:      {
-      name:   `${ MACVLAN_PRODUCT_NAME }-c-cluster-resource-install`,
-      params: { product: 'explorer', version: 'v1' }
+      name:   MACVLAN_INSTALL_ROUTE,
+      params: { product: 'explorer' }
     },
     exact: true
   });
@@ -37,8 +37,8 @@ export function init($plugin, store) {
     namespaced: false,
     icon:       'folder',
     route:      {
-      name:   `${ MACVLAN_PRODUCT_NAME }-c-cluster-resource-install`,
-      params: { product: 'explorer', version: 'v2' }
+      name:   FLATNETWORK_INSTALL_ROUTE,
+      params: { product: 'explorer' }
     },
     exact: true
   });
