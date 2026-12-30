@@ -170,12 +170,12 @@ export default {
 
 <style lang="scss" scoped>
   .svg-icon {
-    height: 1.2em;
-    width: 1.2em;
+    height: 1em;
+    width: 1em;
   }
   .icon-mask {
     mask-repeat: no-repeat;
-    mask-size: cover;
+    mask-size: 1em 1em;
     mask-position: center;
     background-color: currentColor;
     display: inline-block;
