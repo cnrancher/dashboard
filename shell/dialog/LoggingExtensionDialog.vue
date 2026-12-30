@@ -196,6 +196,10 @@ export default {
 
       const fileTailersAll = hosttailer?.spec?.fileTailers || [];
       const fileTailers = fileTailersAll.filter((fileTailer) => !fileTailer.name.startsWith(namePrefix));
+      const workloadMetaOverrides = hosttailer?.spec?.workloadMetaOverrides ?? {
+        labels:      {},
+        annotations: {}
+      };
 
       hosttailerVolumes.forEach((volume) => {
         const path = `${ volume.hostPath.path }/*`;
@@ -211,6 +215,7 @@ export default {
       if (!isCreate) {
         data = hosttailer;
         data.spec.fileTailers = fileTailers;
+        data.spec.workloadMetaOverrides = workloadMetaOverrides;
       } else {
         data = {
           apiVersion: 'logging-extensions.banzaicloud.io/v1alpha1',
@@ -219,7 +224,7 @@ export default {
             name:      `file-hosttailer`,
             namespace: 'cattle-logging-system',
           },
-          spec: { fileTailers }
+          spec: { fileTailers, workloadMetaOverrides }
         };
       }
 
