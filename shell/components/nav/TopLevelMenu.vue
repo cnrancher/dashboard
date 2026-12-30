@@ -2307,7 +2307,7 @@ export default {
           box-shadow: none;
         }
 
-        > i, > img {
+        > i, > img, > span.app-icon {
           display: block;
           font-size: $icon-size;
           margin-right: 14px;
